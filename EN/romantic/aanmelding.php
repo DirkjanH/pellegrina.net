@@ -426,7 +426,7 @@ require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/ToggleText.php');
           <td class="linkerkolom"><input name="info_korting" type="checkbox" id="info_korting" value="1" <?php
                                                                                                           if (isset($_POST['info_korting']) and $_POST['info_korting'] == 1)
                                                                                                             echo 'checked'; ?>></td>
-          <td>I am a music student and wish to receive information about reductions. </td>
+          <td>I am a music student and wish to receive information about additional reductions. </td>
         </tr>
         <tr>
           <td colspan="2"><br>

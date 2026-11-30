@@ -442,7 +442,7 @@ require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/ToggleText.php');
                 and $_POST['info_korting'] == 1
               ) echo 'checked'; ?>></td>
           <td>Ik ben muziekstudent en zou informatie over
-            kortingsmogelijkheden willen ontvangen.&#160;</td>
+            extra kortingsmogelijkheden willen ontvangen.&#160;</td>
         </tr>
         <tr>
           <td colspan="2"><br>

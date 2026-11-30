@@ -489,7 +489,7 @@ require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/ToggleText.php');
                                 echo 'checked'; ?>>
                     </td>
                     <td>I am a music student and wish to receive information
-                        about reductions. </td>
+                        about additional reductions. </td>
                 </tr>
                 <tr>
                     <td colspan="2"><br> Remarks and additional information:<br>
