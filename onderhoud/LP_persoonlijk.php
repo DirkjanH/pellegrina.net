@@ -135,13 +135,13 @@ d($inschrijving);
 	</SCRIPT>
 </head>
 
-<body>
+<body class="lp-grid-page">
 	<div id="zoeknaam"><?php require_once('LP_zoeknaam.php'); ?></div>
 	<div id="mainframe">
 		<header id="navigatiebalk"><?php require_once('LP_navigatie.php'); ?>
 		</header>
 		<div id="mainpage" class="w3-panel w3-white">
-			<table border="0" align="left" width="100%" class="w3-table">
+			<table border="0" align="left" width="100%" class="w3-table lp-grid-layout">
 				<td>
 					<form id="zoek" name="zoek" method="get"
 						action="<?php echo $editFormAction; ?>">
@@ -154,7 +154,7 @@ d($inschrijving);
 					<form name="inschrijvingsform" method="POST"
 						id="inschrijvingsform"
 						action="<?php echo $editFormAction; ?>">
-						<table border="1" align="left">
+						<table border="1" align="left" class="lp-grid-layout">
 							<tr valign="baseline">
 								<td nowrap align="right">Voornaam:</td>
 								<td colspan="3"><input type="text"
@@ -208,7 +208,7 @@ d($inschrijving);
 								<td align="right" valign="bottom" nowrap>
 									Geslacht:</td>
 								<td valign="bottom">
-									<table>
+									<table class="lp-grid-layout">
 										<tr>
 											<td><input type="radio"
 													name="geslacht" value="M" <?php if (!(strcmp($inschrijving['geslacht'], "M"))) {

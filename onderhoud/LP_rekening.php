@@ -380,13 +380,13 @@ if ((isset($_POST["verzend"])) && ($_POST["verzend"] == "Maak rekeningen")) {
     <link rel="stylesheet" href="/css/LP_onderhoud.css">
 </head>
 
-<body>
+<body class="lp-grid-page">
     <div id="zoeknaam"> <?php require_once('LP_zoeknaam.php'); ?> </div>
     <div id="mainframe">
         <header id="navigatiebalk"> <?php require_once('LP_navigatie.php'); ?>
         </header>
         <div id="mainpage">
-            <table width="90%" class="w3-table" align="left">
+            <table width="90%" class="w3-table lp-grid-layout" align="left">
                 <tr>
                     <td colspan="2">
                         <form id="zoek" name="zoek" method="get"

@@ -127,6 +127,10 @@ hr {
         overflow-x: auto;
     }
 
+    body.lp-grid-page div#mainpage {
+        overflow-x: visible;
+    }
+
     #navigatiebalk .container {
         grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
         width: 100%;
@@ -145,6 +149,69 @@ hr {
 }
 
 @media screen and (max-width: 600px) {
+    body.lp-grid-page #mainpage {
+        overflow-x: visible;
+    }
+
+    body.lp-grid-page #mainpage table.lp-grid-layout,
+    body.lp-grid-page #mainpage table.lp-grid-layout > tbody {
+        display: block;
+        width: 100%;
+    }
+
+    body.lp-grid-page #mainpage table.lp-grid-layout > tbody > tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 6px 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid #ddd;
+    }
+
+    body.lp-grid-page #mainpage table.lp-grid-layout > tbody > tr > td {
+        display: block;
+        width: auto;
+        min-width: 0;
+        padding: 4px 0;
+        text-align: left !important;
+    }
+
+    body.lp-grid-page #mainpage table.lp-grid-layout > tbody > tr > td[colspan],
+    body.lp-grid-page #mainpage table.lp-grid-layout > tbody > tr > td:last-child:nth-child(5) {
+        grid-column: 1 / -1;
+    }
+
+    body.lp-grid-page #mainpage textarea {
+        width: 100%;
+        max-width: 100%;
+        min-height: 5rem;
+        box-sizing: border-box;
+    }
+
+    body.lp-grid-page #mainpage input:not([type="checkbox"]):not([type="hidden"]) {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    body.lp-grid-page #mainpage input[type="checkbox"] {
+        width: 1.15rem;
+        height: 1.15rem;
+        vertical-align: middle;
+    }
+
+    body.lp-grid-page #mainpage input[type="submit"],
+    body.lp-grid-page #mainpage input[type="button"] {
+        min-height: 44px;
+        white-space: normal;
+    }
+
+    body.lp-grid-page #mainpage #zoek,
+    body.lp-grid-page #mainpage #inschrijving {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
     #mainpage table {
         max-width: 100%;
     }

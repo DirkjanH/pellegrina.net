@@ -141,18 +141,19 @@ else $aantal_zwl = 0;
 	</style>
 </head>
 
-<body>
+<body class="lp-grid-page">
 	<div id="zoeknaam"> <?php require_once('LP_zoeknaam.php'); ?> </div>
 	<div id="mainframe">
 		<header id="navigatiebalk"> <?php require_once('LP_navigatie.php'); ?>
 		</header>
 		<div id="mainpage" style="max-width: 900px;" class="w3-panel w3-white">
-			<table class="onzichtbaar">
+			<table class="onzichtbaar lp-grid-layout">
 				<tr>
 					<td colspan="3">
 						<form id="zoek" name="zoek" method="GET"
 							action="<?php echo $editFormAction; ?>">
 							<table width="100%" border="1" align="left"
+								class="lp-grid-layout"
 								cellpadding="5">
 								<tr>
 									<td><input name="DlnmrId" type="input"
@@ -170,7 +171,7 @@ else $aantal_zwl = 0;
 			<form action="<?php echo $editFormAction; ?>" method="POST"
 				name="update" id="update">
 				<div class="w3-card-4 w3-margin-top">
-					<table class="w3-table w3-white w3-border-blue-gray"
+					<table class="w3-table w3-white w3-border-blue-gray lp-grid-layout"
 						cellspacing="0" cellpadding="5">
 						<tr>
 							<td width="25%" rowspan="2" valign="top">

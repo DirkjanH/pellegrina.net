@@ -241,7 +241,7 @@ $openstaand_giraal = euro2($openstaand_bedrag['totaal'] - $openstaand_cashbedrag
     }
     </SCRIPT>
 </head>
-<body>
+<body class="lp-grid-page">
     <!-- Zoeknaam formulier -->
     <div id="zoeknaam"> <?php require_once('LP_zoeknaam.php'); ?> </div>
     <!-- Hoofd betalingsformulier -->
@@ -251,7 +251,7 @@ $openstaand_giraal = euro2($openstaand_bedrag['totaal'] - $openstaand_cashbedrag
         </header>
         <!-- Betalinggegevens tabel -->
         <div id="mainpage">
-            <table width="100%" border="0" align="left">
+            <table width="100%" border="0" align="left" class="lp-grid-layout">
                 <!-- Zoekveld voor deelnemers ID -->
                 <tr>
                     <td colspan="2">

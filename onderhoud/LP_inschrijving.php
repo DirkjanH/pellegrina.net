@@ -188,14 +188,14 @@ d($cursus, $dlnmr, $inschrijving);
     </SCRIPT>
 </head>
 
-<body>
+<body class="lp-grid-page">
     <div id="zoeknaam"> <?php require_once('LP_zoeknaam.php'); ?> </div>
     <div id="mainframe">
         <header id="navigatiebalk"> <?php require_once('LP_navigatie.php'); ?>
         </header>
         <div id="mainpage" class="w3-panel w3-white">
             <?php Kint::$enabled_mode = false; ?> <table width="600" border="0"
-                align="left" style="clear: both;">
+                align="left" class="lp-grid-layout" style="clear: both;">
                 <tr>
                     <td colspan="3">
                         <form id="zoek" name="zoek" method="post"
@@ -238,7 +238,8 @@ d($cursus, $dlnmr, $inschrijving);
             <form id="inschrijf" name="inschrijf" method="post"
                 action="<?php echo $editFormAction; ?>">
                 <p>&nbsp;</p>
-                <table width="626" border="0" style="clear: both;">
+                <table width="626" border="0" class="lp-grid-layout"
+                    style="clear: both;">
                     <tr>
                         <td width="119" align="right" nowrap>
                             <p>Naam:</p>
@@ -372,7 +373,7 @@ d($cursus, $dlnmr, $inschrijving);
                     <tr>
                         <td>&nbsp;</td>
                         <td colspan="3">
-                            <table width="100%" class="w3-table w3-panel"
+                            <table width="100%" class="w3-table w3-panel lp-grid-layout"
                                 border="0" cellpadding="5">
                                 <tr>
                                     <td><input type="checkbox"

@@ -377,13 +377,13 @@ if (isset($_SESSION['DlnmrId'], $_GET['cursus']))
 	</SCRIPT>
 </head>
 
-<body>
+<body class="lp-financieel lp-grid-page">
 	<div id="zoeknaam"> <?php require_once('LP_zoeknaam.php'); ?> </div>
 	<div id="mainframe">
 		<header id="navigatiebalk"> <?php require_once('LP_navigatie.php'); ?>
 		</header>
 		<div id="mainpage" class="w3-panel w3-white" style="max-width: 900px;">
-			<table border="0" align="left" width="100%" class="w3-table">
+			<table border="0" align="left" width="100%" class="w3-table lp-grid-layout">
 				<tr>
 					<td colspan="5">
 						<form id="zoek" name="zoek" method="get"

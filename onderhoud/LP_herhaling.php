@@ -151,19 +151,19 @@ $onbekend = select_query($query_onbekend);
 	</SCRIPT>
 </head>
 
-<body>
+<body class="lp-grid-page">
 	<div id="zoeknaam"> <?php require_once('LP_zoeknaam.php'); ?> </div>
 	<div id="mainframe">
 		<header id="navigatiebalk"> <?php require_once('LP_navigatie.php'); ?>
 		</header>
 		<div id="mainpage" class="w3-panel w3-white">
-			<table class="w3-table">
+			<table class="w3-table lp-grid-layout">
 				<tr>
 					<td colspan="3">
 						<form id="zoek" name="zoek" method="get"
 							action="<?php echo $editFormAction; ?>">
 							<table width="100%" border="1" align="left"
-								cellpadding="5" class="onzichtbaar">
+								cellpadding="5" class="onzichtbaar lp-grid-layout">
 								<tr>
 									<td><input name="DlnmrId" type="input"
 											value="<?php echo $DlnmrId > 0 ? $DlnmrId : ''; ?>"
