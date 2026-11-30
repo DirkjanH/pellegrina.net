@@ -73,9 +73,10 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
         <li>With Dirkjan Horringa (singers and artistic direction),
           Femke Huizinga (orchestra, violin), Hanna Lindeijer (baroque
           winds), Ricardo Rodríguez Miranda (viola da gamba, cello,
-          double bass, baroque dance), Mitchell Sandler (singers). and
-          Edoardo Valorz (basso continuo)<br>
-        </li>
+          double bass, baroque dance), Mitchell Sandler (singers) and
+          Edoardo Valorz (basso continuo)</li>
+        <li>Every morning baroque chamber music for instrumental, vocal
+          or combined vocal-instrumental ensembles</li>
         <li>During the daily afternoon sessions, all singers and
           instrumentalists join forces to work on a compelling
           Neapolitan Baroque programme (1650 – 1750), featuring
@@ -84,8 +85,6 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
           be performed in the Nieuw Sion monastery church as a festive
           conclusion to the summer school. The programme also includes
           arias from Neapolitan Baroque operas.</li>
-        <li>Baroque chamber music every morning for instrumental, vocal
-          or combined vocal-instrumental ensembles</li>
         <li>In monastery Nieuw Sion, Diepenveen near Deventer
           (Netherlands), with accommodation in single and double rooms
           or camping</li>

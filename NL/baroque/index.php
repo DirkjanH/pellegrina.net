@@ -74,15 +74,16 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
           Ricardo Rodríguez Miranda (viola da gamba, celli en
           contrabas, barokdans), Mitchell Sandler (zangers) en Edoardo
           Valorz (basso continuo)</li>
+        <li>Iedere ochtend barokke kamermuziek voor instrumentale,
+          vocale of gecombineerde vocaal-instrumentale ensembles</li>
         <li>Tijdens de dagelijkse middagsessies werken alle zangers en
           instrumentalisten samen aan een meeslepend Napolitaans
           barokprogramma (1650 – 1750), met meesterwerken voor orkest,
           solisten en koor van onder andere Pergolesi, Scarlatti,
           Durante en Leo, dat als feestelijke afsluiting van de
           zomerschool wordt uitgevoerd in de kerk van klooster Nieuw
-          Sion. Ook aria's uit Napolitaanse barokopera's komen aan bod.</li>
-        <li>Barokke kamermuziek elke ochtend voor instrumentale, vocale
-          of gecombineerde vocaal-instrumentale ensembles</li>
+          Sion. Ook aria's uit Napolitaanse barokopera's komen aan
+          bod.</li>
         <li>In klooster Nieuw Sion, Diepenveen bij Deventer, met
           accommodatie in een- en tweepersoonskamers</li>
         <li>Met <em>Concerto & Aria Event</em>: deelnemers kunnen een
