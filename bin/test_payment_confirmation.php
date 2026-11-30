@@ -225,6 +225,12 @@ namespace {
 			$cases["{$language} thank-you page after webhook confirmation"] = [
 				'mails' => 0, 'date' => '2026-01-02 12:00:00', 'endpoint' => 'dank-' . $language,
 			];
+			foreach ([[0, 0], [1, 0], [0, 1], [1, 1]] as [$oost, $student]) {
+				$cases["{$language} discount choices: CE/CZ={$oost}, student={$student}"] = [
+					'status' => 'transfer', 'mails' => 1, 'endpoint' => 'dank-' . $language,
+					'discounts' => ['oost' => $oost, 'student' => $student],
+				];
+			}
 		}
 		foreach ($cases as $name => $case) {
 			foreach (glob($root . '/mail_sent/*') as $file) {
@@ -233,7 +239,7 @@ namespace {
 			}
 			if (is_file($root . '/mails')) unlink($root . '/mails');
 			if (isset($case['marker'])) file_put_contents($root . '/mail_sent/' . $case['marker'], 'sent');
-			file_put_contents($root . '/fixture.json', json_encode(array_merge($base, [
+			file_put_contents($root . '/fixture.json', json_encode(array_merge($base, $case['discounts'] ?? [], [
 				'dankmail_verzonden' => $case['date'] ?? null, 'status' => $case['status'] ?? 'paid',
 				'mislukkingsmail_verzonden' => $case['failure_date'] ?? null,
 				'betaalstatus' => $case['status'] ?? 'paid',
@@ -287,6 +293,20 @@ namespace {
 					$is_final = in_array($status, ['paid', 'failed', 'expired', 'canceled', 'transfer'], true);
 					$thank_you = str_contains($output, $endpoint === 'dank-EN' ? 'Thank you for registering' : 'Bedankt voor je inschrijving');
 					if ($thank_you !== $is_final) throw new \RuntimeException($name . ': incorrect thank-you page for ' . $status);
+					if (isset($case['discounts'])) {
+						$messages = $endpoint === 'dank-EN' ? [
+							'oost' => '<li>You have applied for the reduced CE/CZ rate.</li>',
+							'student' => '<li>You have indicated that you are a student and/or under 36 years old.</li>',
+						] : [
+							'oost' => '<li>Je hebt je aangemeld voor het gereduceerde CE/CZ-tarief.</li>',
+							'student' => '<li>Je hebt aangegeven dat je student en/of jonger dan 36 jaar bent.</li>',
+						];
+						foreach ($messages as $key => $message) {
+							if (str_contains($output, $message) !== (bool) $case['discounts'][$key]) {
+								throw new \RuntimeException($name . ': incorrect ' . $key . ' bullet on thank-you page');
+							}
+						}
+					}
 				}
 				if (isset($case['statuses'])) {
 					$expected_mails_so_far = $case['expected_counts'][$request] ?? ($status === 'paid' ? 1 : 0);
@@ -297,6 +317,13 @@ namespace {
 			if ($mail_count !== $case['mails']) throw new \RuntimeException($name . ': unexpected mail count ' . $mail_count);
 			if ($mail_count) {
 				$mail = json_decode(file($root . '/mails')[0], true, 512, JSON_THROW_ON_ERROR);
+				if (isset($case['discounts'])) {
+					foreach ($messages as $key => $message) {
+						if (str_contains($mail['body'], $message) !== (bool) $case['discounts'][$key]) {
+							throw new \RuntimeException($name . ': incorrect ' . $key . ' bullet in confirmation mail');
+						}
+					}
+				}
 				$english = ($case['language'] ?? '') === 'en' || ($case['endpoint'] ?? '') === 'dank-EN';
 				$thank_you = $english ? 'Thank you for registering' : 'Bedankt voor je inschrijving';
 				$provisional = $english ? 'final confirmation of participation can only be given later' : 'definitieve bevestiging van deelname pas later';

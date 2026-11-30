@@ -88,6 +88,14 @@ MESSAGE;
 if ($dlnmr['mobiel'] != '') $message .= " | mobile {$dlnmr['mobiel']}</li>";
 else $message .= "</li>";
 
+if (!empty($dlnmr['oost'])) {
+	$message .= "<li>You have applied for the reduced CE/CZ rate.</li>\n";
+}
+
+if (!empty($dlnmr['student'])) {
+	$message .= "<li>You have indicated that you are a student and/or under 36 years old.</li>\n";
+}
+
 if (isset($dlnmr['instrumentalist']) and $dlnmr['instrumentalist'] > 0) {
 	$message .= "<li>You have registered as instrumentalist, with instrument(s): {$instrumentenlijst}.</li>\n";
 }

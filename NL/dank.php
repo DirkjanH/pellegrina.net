@@ -88,6 +88,14 @@ MESSAGE;
 if ($dlnmr['mobiel'] != '') $message .= " | mobiel {$dlnmr['mobiel']}</li>";
 else $message .= "</li>";
 
+if (!empty($dlnmr['oost'])) {
+	$message .= "<li>Je hebt je aangemeld voor het gereduceerde CE/CZ-tarief.</li>\n";
+}
+
+if (!empty($dlnmr['student'])) {
+	$message .= "<li>Je hebt aangegeven dat je student en/of jonger dan 36 jaar bent.</li>\n";
+}
+
 if (isset($dlnmr['instrumentalist']) and $dlnmr['instrumentalist'] > 0) {
 	$message .= "<li>Je hebt je geregistreerd als instrumentalist, met instrument(en): {$instrumentenlijst}.</li>\n";
 }
