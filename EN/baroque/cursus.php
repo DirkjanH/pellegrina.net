@@ -19,6 +19,7 @@ $taal = $filenaam[5];
 require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
 <!DOCTYPE HTML>
 <html>
+
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta charset="utf-8">
@@ -29,31 +30,32 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
     <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/GA_code.php'; ?>
     <!-- Facebook Pixel Code -->
     <script>
-    ! function(f, b, e, v, n, t, s) {
-        if (f.fbq) return;
-        n = f.fbq = function() {
-            n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(
-                arguments)
-        };
-        if (!f._fbq) f._fbq = n;
-        n.push = n;
-        n.loaded = !0;
-        n.version = '2.0';
-        n.queue = [];
-        t = b.createElement(e);
-        t.async = !0;
-        t.src = v;
-        s = b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t, s)
-    }(window, document, 'script',
-        'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '537749209897328');
-    fbq('track', 'PageView');
+        ! function(f, b, e, v, n, t, s) {
+            if (f.fbq) return;
+            n = f.fbq = function() {
+                n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(
+                    arguments)
+            };
+            if (!f._fbq) f._fbq = n;
+            n.push = n;
+            n.loaded = !0;
+            n.version = '2.0';
+            n.queue = [];
+            t = b.createElement(e);
+            t.async = !0;
+            t.src = v;
+            s = b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t, s)
+        }(window, document, 'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '537749209897328');
+        fbq('track', 'PageView');
     </script>
     <noscript><img height="1" width="1" style="display:none"
             src="https://www.facebook.com/tr?id=537749209897328&ev=PageView&noscript=1" /></noscript>
     <!-- End Facebook Pixel Code -->
 </head>
+
 <body>
     <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/GA_tagmanager.php'; ?>
     <div id="inhoud" class="w3-main"> <?php
@@ -195,7 +197,8 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
                         string players are welcome, but are required to fit
                         their instrument with gut strings and play with a
                         baroque bow. It is possible to borrow baroque bows via
-                        <em>La Pellegrina</em>. </li>
+                        <em>La Pellegrina</em>.
+                    </li>
                     <li>You are experienced in playing in small ensembles.</li>
                 </ul>
                 <p class="citaat">Harry Kragt: &quot;I melted for the music, not
@@ -203,7 +206,7 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
                     for more&quot;</p>
             </div>
             <div class="container">
-                <div class="fotolinks"><img src="/Images/carina.jpg"
+                <div class="fotolinks"><img src="/Images/maille.jpg"
                         alt="ensemble at work" width="400" height="600"
                         class="w3-image" /><br /> Musical concentration</div>
                 <p class="citaat">Staffan Rudner: &quot;I think it was great
@@ -228,9 +231,6 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
                     our free evenings? Right, make music as much as
                     possible...!&quot;</p>
             </div>
-            <div class="fotocenter"><img src="/Images/duo.jpg" width="800"
-                    alt="Preparing parts together"
-                    class="w3-image" /><br />Preparing parts together</div>
             <h4>Daily Schedule</h4>
             <ul>
                 <li>from 7:30 breakfast</li>
@@ -290,7 +290,8 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
                     href="docenten.php#lindeijer">Hanna&nbsp;Lindeijer</a>, <a
                     href="docenten.php#rodriguez">Ricardo&nbsp;Rodríguez&nbsp;Miranda</a>,
                 <a href="docenten.php#sandler">Mitchell&nbsp;Sandler</a> and <a
-                    href="docenten.php#valorz">Edoardo&nbsp;Valorz</a>. </p>
+                    href="docenten.php#valorz">Edoardo&nbsp;Valorz</a>.
+            </p>
             <h2><a name="inschrijven"></a>How to register</h2>
             <?php require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/inschrijven.php'); ?>
             <h2><a href="javascript: history.go(-1)">Back</a></h2>
@@ -298,4 +299,5 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
     </div>
 </body>
 <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/footer.php'; ?>
+
 </html>

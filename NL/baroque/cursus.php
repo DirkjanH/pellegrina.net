@@ -19,6 +19,7 @@ $taal = $filenaam[5];
 require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
 <!DOCTYPE HTML>
 <html>
+
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta charset="utf-8">
@@ -28,31 +29,32 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
     <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/GA_code.php'; ?>
     <!-- Facebook Pixel Code -->
     <script>
-    ! function(f, b, e, v, n, t, s) {
-        if (f.fbq) return;
-        n = f.fbq = function() {
-            n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(
-                arguments)
-        };
-        if (!f._fbq) f._fbq = n;
-        n.push = n;
-        n.loaded = !0;
-        n.version = '2.0';
-        n.queue = [];
-        t = b.createElement(e);
-        t.async = !0;
-        t.src = v;
-        s = b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t, s)
-    }(window, document, 'script',
-        'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '537749209897328');
-    fbq('track', 'PageView');
+        ! function(f, b, e, v, n, t, s) {
+            if (f.fbq) return;
+            n = f.fbq = function() {
+                n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(
+                    arguments)
+            };
+            if (!f._fbq) f._fbq = n;
+            n.push = n;
+            n.loaded = !0;
+            n.version = '2.0';
+            n.queue = [];
+            t = b.createElement(e);
+            t.async = !0;
+            t.src = v;
+            s = b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t, s)
+        }(window, document, 'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '537749209897328');
+        fbq('track', 'PageView');
     </script>
     <noscript><img height="1" width="1" style="display:none"
             src="https://www.facebook.com/tr?id=537749209897328&ev=PageView&noscript=1" /></noscript>
     <!-- End Facebook Pixel Code -->
 </head>
+
 <body>
     <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/GA_tagmanager.php'; ?>
     <div id="inhoud" class="w3-main"> <?php
@@ -198,7 +200,8 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
                     <li> Je speelt een 'oud' instrument. Strijkers: eventueel
                         een modern instrument met darmsnaren en een barokstok.
                         <i>La Pellegrina</i> kan bemiddelen bij het lenen van
-                        barokstokken. </li>
+                        barokstokken.
+                    </li>
                     <li> Je hebt ruime ervaring met het spelen in kleine
                         bezettingen</li>
                 </ul>
@@ -207,7 +210,7 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
                     meer&quot;</p>
             </div>
             <div class="container">
-                <div class="fotolinks"><img src="/Images/carina.jpg"
+                <div class="fotolinks"><img src="/Images/maille.jpg"
                         class="w3-image" alt="Jonge violiste" width="400"
                         height="609" /><br> Muzikale concentratie <br>
                 </div>
@@ -227,9 +230,6 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
                     vrije avonden? Juist, zoveel mogelijk
                     muziekmaken....!!!&rdquo;</p>
             </div>
-            <div class="fotocenter"><img src="/Images/duo.jpg" width="800"
-                    alt="Partijen samen voorbereiden"
-                    class="w3-image" /><br>Partijen samen voorbereiden</div>
             <h4>Dagindeling</h4>
             <ul>
                 <li>vanaf 7:30 ontbijt</li>
@@ -261,16 +261,17 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
                 betekenis van de kloostergemeenschap te laten voortbestaan.</p>
             <p> Sindsdien vinden er allerlei spirituele, maar ook culturele en
                 muzikale activiteiten plaats. Een groeiend aantal mensen streeft
-                naar een kloosterleven waarin stilte en spiritualiteit
-                centraal staan. Driemaal daags zijn er stiltegebeden in de
-                kloosterkerk. Daarnaast verzorgen ze de grote groentetuin,
-                houden de brouwerij en het koffiehuis draaiende en organiseren
-                een groot aantal activiteiten, zoals retraites, jeugdweekenden
-                en dergelijke. </p>
+                naar een kloosterleven waarin stilte en spiritualiteit centraal
+                staan. Driemaal daags zijn er stiltegebeden in de kloosterkerk.
+                Daarnaast verzorgen ze de grote groentetuin, houden de brouwerij
+                en het koffiehuis draaiende en organiseren een groot aantal
+                activiteiten, zoals retraites, jeugdweekenden en dergelijke.
+            </p>
             <p>Met de inkomsten van al deze activiteiten worden kleine
-                renovaties van het klooster betaald. Er zijn nu bijvoorbeeld nieuwe
-                een- en tweepersoonskamers met eigen badkamer beschikbaar in het
-                gerenoveerde Poortgebouw. Meer informatie is hier te vinden:</p>
+                renovaties van het klooster betaald. Er zijn nu bijvoorbeeld
+                nieuwe een- en tweepersoonskamers met eigen badkamer beschikbaar
+                in het gerenoveerde Poortgebouw. Meer informatie is hier te
+                vinden:</p>
             <ul>
                 <li><a href="https://indebuurt.nl/deventer/woning-van-de-week/binnenkijken-bij-klooster-nieuw-sion-de-monniken-zijn-verhuisd-maar-er-wonen-nog-wel-mensen~108570/"
                         target="_blank">Een sfeer-impressie van het klooster</a>
@@ -286,7 +287,8 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
                     href="docenten.php#lindeijer">Hanna&nbsp;Lindeijer</a>, <a
                     href="docenten.php#rodriguez">Ricardo&nbsp;Rodríguez&nbsp;Miranda</a>,
                 <a href="docenten.php#sandler">Mitchell&nbsp;Sandler</a> en <a
-                    href="docenten.php#valorz">Edoardo&nbsp;Valorz</a>. </p>
+                    href="docenten.php#valorz">Edoardo&nbsp;Valorz</a>.
+            </p>
             <h2><a name="inschrijven"></a>Inschrijven</h2>
             <?php require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/inschrijven.php'); ?>
             <h2><a href="javascript: history.go(-1)">Terug</a></h2>
@@ -294,4 +296,5 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
     </div>
 </body>
 <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/footer.php'; ?>
+
 </html>
