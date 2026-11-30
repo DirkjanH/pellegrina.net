@@ -57,7 +57,7 @@
     function w3_open() {
         var menu = document.getElementById("navcontainer");
         menu.style.display = "block";
-        document.getElementById("main").style.marginLeft = menu.offsetWidth + "px";
+        document.getElementById("main").style.marginLeft = (menu.offsetWidth + 10) + "px";
         document.querySelector(".w3-opennav").style.display = "none";
     }
 

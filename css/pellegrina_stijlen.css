@@ -679,6 +679,12 @@ div#main {
   position: relative;
   background-color: white;
 }
+@media screen and (min-width: 993px) {
+  #navcontainer ~ div#top,
+  #navcontainer ~ div#main {
+    margin-left: 210px;
+  }
+}
 div#top,
 div#main,
 div.w3-card:not(.w3-dropdown-content),
