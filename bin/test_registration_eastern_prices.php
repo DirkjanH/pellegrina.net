@@ -6,22 +6,26 @@ function checkEasternPrices($condition, $message) {
     if (!$condition) throw new RuntimeException($message);
 }
 
-$include = dirname(__DIR__) . '/includes/oost_korting_EN.php';
-foreach (['baroque', 'romantic'] as $course) {
-    $form = file_get_contents(dirname(__DIR__) . "/EN/{$course}/aanmelding.php");
-    $student = strpos($form, 'I am a full-time student or up to 35 years');
-    $choice = strpos($form, '/includes/oost_korting_EN.php');
-    $other = strpos($form, 'name="info_korting"', $student);
-    checkEasternPrices($student !== false && $choice > $student && $choice < $other
-        && substr_count($form, '/includes/oost_korting_EN.php') === 1
-        && !str_contains($form, 'name="oost"'), "{$course}: the Eastern European option must occur once, immediately after the student option.");
+foreach (['EN', 'NL'] as $language) {
+    foreach (['baroque', 'romantic'] as $course) {
+        $form = file_get_contents(dirname(__DIR__) . "/{$language}/{$course}/aanmelding.php");
+        $student = strpos($form, $language === 'EN' ? 'I am a full-time student or up to 35 years' : 'Ik ben student en/of jonger dan 36 jaar');
+        $includePath = "/includes/oost_korting_{$language}.php";
+        $choice = strpos($form, $includePath);
+        $other = strpos($form, 'name="info_korting"', $student);
+        checkEasternPrices($student !== false && $choice > $student && $choice < $other
+            && substr_count($form, $includePath) === 1
+            && !str_contains($form, 'name="oost"'), "{$language} {$course}: the Eastern European option must occur once, immediately after the student option.");
+    }
 }
 
 $cursusdata = [
     'prijs_ce' => 1300, 'prijs_ce_student' => 900, 'korting_vroeg' => 100,
     'prijs_cr' => 24000, 'prijs_cr_student' => 16000, 'korting_vroeg_cr' => 2000,
 ];
-foreach ([false, true] as $checked) {
+foreach (['EN', 'NL'] as $language) {
+  $include = dirname(__DIR__) . "/includes/oost_korting_{$language}.php";
+  foreach ([false, true] as $checked) {
     $_POST = $checked ? ['oost' => '1'] : [];
     ob_start();
     require $include;
@@ -36,9 +40,11 @@ foreach ([false, true] as $checked) {
     $details = $xpath->query("//span[@class='nadruk']");
     checkEasternPrices($details->length === 1, 'Prices must use the existing small red text style.');
     $text = preg_replace('/\s+/u', ' ', $details->item(0)->textContent);
-    foreach (['EUR 1.300', 'EUR 900', 'CZK 24.000', 'CZK 16.000', 'EUR 1.200', 'EUR 800', 'CZK 22.000', 'CZK 14.000'] as $price) {
+    $currency = $language === 'EN' ? 'EUR' : '€';
+    foreach (["{$currency} 1.300", "{$currency} 900", 'CZK 24.000', 'CZK 16.000', "{$currency} 1.200", "{$currency} 800", 'CZK 22.000', 'CZK 14.000'] as $price) {
         checkEasternPrices(str_contains($text, $price), "Missing price {$price}.");
     }
     checkEasternPrices($xpath->query("//a[@href='/algemeen/CE_prijzen.php' or @href='/algemeen/CZ_prijzen.php']")->length === 2, 'Both pricing details links must remain available.');
+  }
 }
-echo "PASS: both English forms, restored checkbox, and CE/CZ standard, student and early-registration prices.\n";
+echo "PASS: English and Dutch forms, restored checkbox, and CE/CZ standard, student and early-registration prices.\n";

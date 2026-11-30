@@ -437,6 +437,7 @@ require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/ToggleText.php');
                             kopie bewijs van inschrijving of paspoort per mail
                             insturen)</span></td>
                 </tr>
+                <?php require $_SERVER['DOCUMENT_ROOT'] . '/includes/oost_korting_NL.php'; ?>
                 <tr>
                     <td class="linkerkolom"><input name="info_korting"
                             type="checkbox" id="info_korting" value="1" <?php

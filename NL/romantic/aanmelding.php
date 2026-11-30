@@ -432,6 +432,7 @@ require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/ToggleText.php');
           <td>Ik ben student en/of jonger dan 36 jaar <span class="nadruk">(cursusgeld <?php echo euro($cursusdata['prijs_student']) ?>;
               SVP kopie bewijs van inschrijving of paspoort per mail insturen)</span></td>
         </tr>
+        <?php require $_SERVER['DOCUMENT_ROOT'] . '/includes/oost_korting_NL.php'; ?>
         <tr>
           <td class="linkerkolom"><input name="info_korting" type="checkbox" id="info_korting"
               value="1"
@@ -442,15 +443,6 @@ require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/ToggleText.php');
               ) echo 'checked'; ?>></td>
           <td>Ik ben muziekstudent en zou informatie over
             kortingsmogelijkheden willen ontvangen.&#160;</td>
-        </tr>
-        <tr>
-          <td class="linkerkolom"><input name="oost" type="checkbox" id="oost" value="1"
-              <?php if (isset($_POST['oost']) and $_POST['oost'] == 1) echo 'checked'; ?>></td>
-          <td>Ik ben burger van een centraaleuropees land of een
-            land van de voormalige Sovjet-Unie en doe een beroep op de
-            daarvoor geldende korting.&#160;<br>
-            <span class="nadruk">(zie voor meer informatie <a href="/algemeen/CE_prijzen.php">CE prices</a> of <a href="/algemeen/CZ_prijzen.php">České ceny</a>)</span>
-          </td>
         </tr>
         <tr>
           <td colspan="2"><br>
