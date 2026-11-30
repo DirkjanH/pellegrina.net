@@ -7,6 +7,19 @@ Kint::$enabled_mode = false;
 
 require_once('GeneratePassword.php');
 require_once $_SERVER["DOCUMENT_ROOT"] . '/includes/mailfuncties.inc.php';
+require_once __DIR__ . '/inschrijving_herhaling.php';
+
+if (isset($_POST['submit']) && $_POST['submit'] === 'submit') {
+	if (session_status() !== PHP_SESSION_ACTIVE) {
+		http_response_code(503);
+		exit('Your registration cannot be processed. Please try again.');
+	}
+	$bestemming = inschrijvingHerhaaldeBestemming($_POST['inschrijving_token'] ?? null);
+	if ($bestemming !== null) {
+		header('Location: ' . $bestemming, true, 303);
+		exit;
+	}
+}
 
 setlocale(LC_ALL, 'en_GB'); // data e.d. in het Engels
 
@@ -368,7 +381,7 @@ FOUT;
 			);
 
 			$inschrijving_opgeslagen = exec_query($inschrijfSQL);
-			$InschId = select_query("SELECT MAX(InschId) FROM inschrijving", 0);
+			$InschId = $inschrijving_opgeslagen ? lastID() : null;
 			d($inschrijfSQL, $inschrijving_opgeslagen);
 
 			if ($inschrijving_opgeslagen) {
@@ -395,16 +408,29 @@ FOUT;
 						$insertSQL = sprintf("UPDATE inschrijving SET betaalstatus = $status, random_id = '$random_id', Mollie_ID = $Mollie_ID WHERE InschId = '$InschId';");
 						$succes = exec_query($insertSQL);
 						d($insertSQL, $succes, $payment->getCheckoutUrl());
-						if ($succes) header("Location: {$payment->getCheckoutUrl()}", true, 303);
+						if ($succes) {
+							$bestemming = $payment->getCheckoutUrl();
+							inschrijvingBewaarBestemming($_POST['inschrijving_token'] ?? null, $bestemming);
+							header('Location: ' . $bestemming, true, 303);
+							exit;
+						}
+						echo 'Your registration was saved, but payment could not be set up. Please contact aanmelding@pellegrina.net.';
 					} catch (\Mollie\Api\Exceptions\ApiException $e) {
-						echo "API call failed: " . htmlspecialchars($e->getMessage());
+						error_log('Mollie registration payment failed: ' . $e->getMessage());
+						echo 'Your registration was saved, but payment could not be set up. Please contact aanmelding@pellegrina.net.';
 					}
 				} elseif (isset($_POST['betaling']) and $_POST['betaling'] == 'transfer') {
 					$insertSQL = sprintf("UPDATE inschrijving SET betaalstatus = 'transfer', random_id = '$random_id' WHERE InschId = $InschId;");
 					$succes = exec_query($insertSQL);
-					if ($succes) header('Location: ' . $url . $taal . '/dank.php?res=' . $random_id, true, 303);
+					if ($succes) {
+						$bestemming = $url . $taal . '/dank.php?res=' . $random_id;
+						inschrijvingBewaarBestemming($_POST['inschrijving_token'] ?? null, $bestemming);
+						header('Location: ' . $bestemming, true, 303);
+						exit;
+					}
+					echo 'Your registration was saved, but the bank transfer could not be set up. Please contact aanmelding@pellegrina.net.';
 				} else exit('Geen werkende betaaloptie');
-			}
+			} else echo 'Your registration could not be saved. Please contact aanmelding@pellegrina.net.';
 		}
 	}
 }

@@ -12,7 +12,9 @@
       <p><span class="nadruk">(Please click only once. You will be redirected to the payment page or receive an automatic confirmation of your registration)</span>
       </p>
       <input type="hidden" name="MM_insert" value="aanmelding">
+      <input type="hidden" name="inschrijving_token" value="<?php echo inschrijvingFormulierToken(); ?>">
     </form>
+    <script src="/javascript/inschrijving_verzenden.js"></script>
     </td>
     </tr>
     </table>

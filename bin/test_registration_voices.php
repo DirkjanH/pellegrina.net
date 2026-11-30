@@ -1,6 +1,7 @@
 <?php
 
 require_once dirname(__DIR__) . '/includes/stemsoorten.php';
+session_start();
 
 class Kint { public static $enabled_mode; }
 class VoiceRegistrationStored extends RuntimeException {}
@@ -9,6 +10,7 @@ function d(...$values) {}
 function quote($value, $type = 'text') { return "'" . addslashes((string)$value) . "'"; }
 function safestrtotime($format, $date) { return (new DateTimeImmutable($date))->format($format); }
 function validate($value, $type, $length) { return filter_var($value, FILTER_VALIDATE_EMAIL) !== false; }
+function lastID() { return 42; }
 function select_query($query, $index = 2) {
     if (str_starts_with($query, 'SELECT * FROM instr')) {
         return [
@@ -18,7 +20,6 @@ function select_query($query, $index = 2) {
         ];
     }
     if (str_starts_with($query, 'SELECT InschId')) return false;
-    if ($query === 'SELECT MAX(InschId) FROM inschrijving') return 42;
     throw new RuntimeException('Unexpected fixture query: ' . $query);
 }
 function exec_query($query) {
