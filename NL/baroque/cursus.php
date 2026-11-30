@@ -245,10 +245,6 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
                 <li>'s avonds: vrij te besteden; gelegenheid voor extra
                     kamermuziek</li>
             </ul>
-            <p class="citaat">Staffan Rudner: &quot;De docenten waren in staat
-                zich aan te passen aan de mogelijkheden van ons allemaal. Na de
-                cursus is er een nieuwe energie om thuis te oefenen en te spelen
-                over ons heen gekomen.&quot;</p>
             <div class="fotocenter"><img src="/Images/lunch.jpg" width="800"
                     alt="Lunch aan de rand van het bos"
                     class="w3-image" /><br>Lunch aan de rand van het bos</div>

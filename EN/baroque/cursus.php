@@ -209,11 +209,6 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
                 <div class="fotolinks"><img src="/Images/maille.jpg"
                         alt="ensemble at work" width="400" height="600"
                         class="w3-image" /><br /> Musical concentration</div>
-                <p class="citaat">Staffan Rudner: &quot;I think it was great
-                    that the tutors also took part in the music as players.
-                    Marco Vitale in particular, who dared to play the baroque
-                    oboe despite not being professional on that instrument&quot;
-                </p>
                 <h2><a name="dagindeling"></a>Week programme and daily schedule
                 </h2>
                 <h4>Week programme</h4>
