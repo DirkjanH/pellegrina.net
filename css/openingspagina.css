@@ -50,11 +50,6 @@ div#envelop {
 	border-style: none;
 }
 
-body {
-	background: rgb(0, 79, 139);
-	background: linear-gradient(180deg, rgba(0, 79, 139, 1) 0%, rgba(90, 164, 207, 1) 100%);
-}
-
 a.geenlijn {
 	font-weight: bold;
 	text-decoration: none;
@@ -157,7 +152,7 @@ td.lijn {
 .landing-page {
 	min-height: 100vh;
 	margin: 0;
-	background: linear-gradient(0deg, #5aa4cf 0%, #4b8db6 55%, #275879 100%);
+	background: linear-gradient(0deg, #6fc9fe 0%, #5cade0 55%, #1587d2 100%);
 	color: #302f2b;
 	font-family: 'Alegreya Sans', sans-serif;
 }
@@ -228,7 +223,7 @@ td.lijn {
 	animation: registration-language 8s linear infinite;
 }
 
-.landing-page #bannerteksten span + span {
+.landing-page #bannerteksten span+span {
 	animation-delay: -4s;
 }
 
@@ -236,16 +231,20 @@ html[lang="en"] .landing-page #bannerteksten span:first-child {
 	animation-delay: -4s;
 }
 
-html[lang="en"] .landing-page #bannerteksten span + span {
+html[lang="en"] .landing-page #bannerteksten span+span {
 	animation-delay: 0s;
 }
 
 @keyframes registration-language {
-	0%, 40%, 100% {
+
+	0%,
+	40%,
+	100% {
 		opacity: 1;
 	}
 
-	50%, 90% {
+	50%,
+	90% {
 		opacity: 0;
 	}
 }
