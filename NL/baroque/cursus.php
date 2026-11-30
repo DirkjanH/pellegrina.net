@@ -229,22 +229,25 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
                     morgens, twee repetities 's middags, en wat doen we op onze
                     vrije avonden? Juist, zoveel mogelijk
                     muziekmaken....!!!&rdquo;</p>
+                <h4>Dagindeling</h4>
+                <ul>
+                    <li>vanaf 7:30 ontbijt</li>
+                    <li>8:45 warming-up voor zangers en instrumentalisten</li>
+                    <li>9:00 1e sessie werken aan muziek in kleine ensembles
+                    </li>
+                    <li>10:30 koffiepauze</li>
+                    <li>11:00 2e sessie werken aan muziek in kleine ensembles
+                    </li>
+                    <li>12:30 lunch</li>
+                    <li>13:30 werken aan tutti-programma in groepsrepetities
+                    </li>
+                    <li>15:00 theepauze</li>
+                    <li>15:30 gezamenlijke repetitie tutti-programma</li>
+                    <li>17:00 borrelen en avondeten</li>
+                    <li>'s avonds: vrij te besteden; gelegenheid voor extra
+                        kamermuziek</li>
+                </ul>
             </div>
-            <h4>Dagindeling</h4>
-            <ul>
-                <li>vanaf 7:30 ontbijt</li>
-                <li>8:45 warming-up voor zangers en instrumentalisten</li>
-                <li>9:00 1e sessie werken aan muziek in kleine ensembles</li>
-                <li>10:30 koffiepauze</li>
-                <li>11:00 2e sessie werken aan muziek in kleine ensembles</li>
-                <li>12:30 lunch</li>
-                <li>13:30 werken aan tutti-programma in groepsrepetities</li>
-                <li>15:00 theepauze</li>
-                <li>15:30 gezamenlijke repetitie tutti-programma</li>
-                <li>17:00 borrelen en avondeten</li>
-                <li>'s avonds: vrij te besteden; gelegenheid voor extra
-                    kamermuziek</li>
-            </ul>
             <div class="fotocenter"><img src="/Images/lunch.jpg" width="800"
                     alt="Lunch aan de rand van het bos"
                     class="w3-image" /><br>Lunch aan de rand van het bos</div>

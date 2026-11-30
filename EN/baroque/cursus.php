@@ -225,26 +225,25 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/cursusdata.php'; ?>
                     rehearsals, each afternoon two rehearsals, and what we do on
                     our free evenings? Right, make music as much as
                     possible...!&quot;</p>
+                <h4>Daily Schedule</h4>
+                <ul>
+                    <li>from 7:30 breakfast</li>
+                    <li>8:45 warm-up for singers and instrumentalists</li>
+                    <li>9:00 1st session working on music in small ensembles
+                    </li>
+                    <li>10:30 coffee break</li>
+                    <li>11:00 2nd session working on music in small ensembles
+                    </li>
+                    <li>12:30 lunch</li>
+                    <li>13:30 working on tutti-programme in sectional rehearsals
+                    </li>
+                    <li>15:00 tea break</li>
+                    <li>15:30 joint rehearsal tutti-programme</li>
+                    <li>17:00 drinks and dinner</li>
+                    <li>evening: free to spend; ample opportunity for occasional
+                        chamber music</li>
+                </ul>
             </div>
-            <h4>Daily Schedule</h4>
-            <ul>
-                <li>from 7:30 breakfast</li>
-                <li>8:45 warm-up for singers and instrumentalists</li>
-                <li>9:00 1st session working on music in small ensembles</li>
-                <li>10:30 coffee break</li>
-                <li>11:00 2nd session working on music in small ensembles</li>
-                <li>12:30 lunch</li>
-                <li>13:30 working on tutti-programme in sectional rehearsals
-                </li>
-                <li>15:00 tea break</li>
-                <li>15:30 joint rehearsal tutti-programme</li>
-                <li>17:00 drinks and dinner</li>
-                <li>evening: free to spend; ample opportunity for occasional
-                    chamber music</li>
-            </ul>
-            <p class="citaat">Staffan Rudner: &quot;The tutors were able to
-                adapt to the potential of all of us. After the course a new
-                energy has come to our practicing and playing at home.&quot;</p>
             <div class="fotocenter"><img src="/Images/lunch.jpg" width="800"
                     alt="Lunch at the edge of the forest"
                     class="w3-image" /><br>Lunch at the edge of the forest</div>
