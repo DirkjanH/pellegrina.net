@@ -4,6 +4,7 @@ require_once dirname(__DIR__) . '/includes/stemsoorten.php';
 
 class Kint { public static $enabled_mode; }
 class VoiceRegistrationStored extends RuntimeException {}
+class TransferRegistrationStored extends RuntimeException {}
 function d(...$values) {}
 function quote($value, $type = 'text') { return "'" . addslashes((string)$value) . "'"; }
 function safestrtotime($format, $date) { return (new DateTimeImmutable($date))->format($format); }
@@ -17,20 +18,25 @@ function select_query($query, $index = 2) {
         ];
     }
     if (str_starts_with($query, 'SELECT InschId')) return false;
+    if ($query === 'SELECT MAX(InschId) FROM inschrijving') return 42;
     throw new RuntimeException('Unexpected fixture query: ' . $query);
 }
 function exec_query($query) {
-    global $voiceWrites;
+    global $voiceWrites, $testTransfer;
     $voiceWrites[] = $query;
-    if (str_contains($query, 'INSERT INTO inschrijving ')) throw new VoiceRegistrationStored($query);
+    if (str_contains($query, 'INSERT INTO inschrijving ') && !$testTransfer) throw new VoiceRegistrationStored($query);
+    if ($testTransfer && str_contains($query, "UPDATE inschrijving SET betaalstatus = 'transfer'")) {
+        throw new TransferRegistrationStored($query);
+    }
     return true;
 }
 function checkVoices($condition, $message) {
     if (!$condition) throw new RuntimeException($message);
 }
-function registerVoices($language, $selection, $withInstrument = true, $gender = 'V') {
-    global $voiceRoot, $voiceWrites;
+function registerVoices($language, $selection, $withInstrument = true, $gender = 'V', $transfer = false) {
+    global $voiceRoot, $voiceWrites, $testTransfer;
     $voiceWrites = [];
+    $testTransfer = $transfer;
     $_GET = [];
     $_SERVER['DOCUMENT_ROOT'] = $voiceRoot;
     $_SERVER['PHP_SELF'] = "/{$language}/romantic/aanmelding.php";
@@ -43,6 +49,7 @@ function registerVoices($language, $selection, $withInstrument = true, $gender =
         'zanger' => 'on', 'voorwaarden' => 'akkoord', 'AdresId' => 2,
         'DlnmrId' => 3, 'taal' => $language, 'instr' => ['112'], 'zangstem' => $selection,
     ];
+    if ($transfer) $_POST['betaling'] = 'transfer';
     if (!$withInstrument) unset($_POST['instr']);
     $maximumleeftijd = 100;
     $minimumleeftijd = 18;
@@ -52,7 +59,7 @@ function registerVoices($language, $selection, $withInstrument = true, $gender =
     ob_start();
     try {
         require dirname(__DIR__) . "/includes/aanmelding.{$language}.php";
-    } catch (VoiceRegistrationStored $exception) {
+    } catch (VoiceRegistrationStored | TransferRegistrationStored $exception) {
         $stored = true;
     } finally {
         $html = ob_get_clean();
@@ -97,6 +104,10 @@ try {
         checkVoices($result['stored'] && substr_count($sql, "'60, 40'") === 2, "{$language}: singers without an instrument must retain both voices in instr and zangstem.");
         $result = registerVoices($language, ['30'], true, 'X');
         checkVoices($result['stored'] && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, "geslacht='X'"))) === 1, "{$language}: gender X must be accepted and stored.");
+        $result = registerVoices($language, ['30'], true, 'V', true);
+        $sql = end($result['writes']);
+        checkVoices($result['stored'] && preg_match("/^UPDATE inschrijving SET betaalstatus = 'transfer', random_id = '[0-9a-f]{8}' WHERE InschId = 42;$/", $sql) === 1,
+            "{$language}: bank transfer must store its status and booking reference without calling Mollie.");
         echo "PASS: {$language} multiple voices, mixed solo/choir choices, legacy choices, and validation; no database or mail used.\n";
     }
 } finally {

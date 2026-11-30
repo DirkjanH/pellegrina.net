@@ -461,8 +461,8 @@ require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/ToggleText.php');
             <table border="0" class="formulier">
                 <tr>
                     <td class="linkerkolom"><input type="radio" name="betaling"
-                            value="mollie" checked></td>
-                    <td><label>Ik betaal het inschrijfgeld van
+                            id="betaling_mollie" value="mollie" <?php if (($_POST['betaling'] ?? 'mollie') === 'mollie') echo 'checked'; ?>></td>
+                    <td><label for="betaling_mollie">Ik betaal het inschrijfgeld van
                             <?php echo euro($cursusdata['inschrijfgeld']); ?>
                             online, met elektronisch bankieren of creditcard.
                             <span class="nadruk">(N.B. Wanneer je dit formulier
@@ -474,9 +474,9 @@ require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/ToggleText.php');
                                 betaling)</span></label></td>
                 </tr>
                 <tr>
-                    <td><input type="radio" name="betaling" value="transfer">
+                    <td><input type="radio" name="betaling" id="betaling_transfer" value="transfer" <?php if (($_POST['betaling'] ?? '') === 'transfer') echo 'checked'; ?>>
                     </td>
-                    <td><label>Ik betaal de aanbetaling per bankoverschrijving.
+                    <td><label for="betaling_transfer">Ik betaal de aanbetaling per bankoverschrijving.
                             <span class="nadruk">(Gebruik deze optie als het
                                 cursusgeld lager is dan
                                 <?php echo euro($cursusdata['inschrijfgeld'] * 2); ?>,

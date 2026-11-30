@@ -307,6 +307,11 @@ namespace {
 					&& !str_contains($mail['body'], $english ? 'was unsuccessful' : 'niet geslaagd')) {
 					throw new \RuntimeException($name . ': missing payment failure information');
 				}
+				if (($case['status'] ?? '') === 'transfer'
+					&& (!str_contains($mail['body'], 'NL60 BUNQ 2177 4957 25')
+						|| !str_contains($mail['body'], $english ? 'once we have received payment of the deposit' : 'als we de betaling van de aanbetaling hebben ontvangen'))) {
+					throw new \RuntimeException($name . ': missing bank transfer instructions');
+				}
 			}
 			$fixture = json_decode(file_get_contents($root . '/fixture.json'), true, 512, JSON_THROW_ON_ERROR);
 			if (isset($case['database']) && (!empty($fixture['dankmail_verzonden'])) !== $case['database']) {

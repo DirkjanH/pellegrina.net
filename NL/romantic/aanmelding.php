@@ -463,12 +463,12 @@ require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/ToggleText.php');
       <h3>Betaling inschrijfgeld</h3>
       <table border="0" class="formulier">
         <tr>
-          <td class="linkerkolom"><input type="radio" name="betaling" value="mollie" checked></td>
-          <td><label>Ik betaal het inschrijfgeld van <?php echo euro($cursusdata['inschrijfgeld']); ?> online, met elektronisch bankieren of creditcard. <span class="nadruk">(N.B. Wanneer je dit formulier verstuurt, word je doorgestuurd naar onze online betalingsdienst. Indien je betaalt met een creditcard houdt de creditcard-maatschappij daarvan een commissie van ca. 3 % in. Dit verrekenen wij met de volgende betaling)</span></label></td>
+          <td class="linkerkolom"><input type="radio" name="betaling" id="betaling_mollie" value="mollie" <?php if (($_POST['betaling'] ?? 'mollie') === 'mollie') echo 'checked'; ?>></td>
+          <td><label for="betaling_mollie">Ik betaal het inschrijfgeld van <?php echo euro($cursusdata['inschrijfgeld']); ?> online, met elektronisch bankieren of creditcard. <span class="nadruk">(N.B. Wanneer je dit formulier verstuurt, word je doorgestuurd naar onze online betalingsdienst. Indien je betaalt met een creditcard houdt de creditcard-maatschappij daarvan een commissie van ca. 3 % in. Dit verrekenen wij met de volgende betaling)</span></label></td>
         </tr>
         <tr>
-          <td><input type="radio" name="betaling" value="transfer"></td>
-          <td><label>Ik betaal de aanbetaling per bankoverschrijving. <span class="nadruk">(Gebruik deze optie als het cursusgeld lager is dan <?php echo euro($cursusdata['inschrijfgeld'] * 2); ?>, bijvoorbeeld voor de Centraal-Europese of Tsjechische prijzen. De aanbetaling is vereist voor verdere verwerking)</span></label></td>
+          <td><input type="radio" name="betaling" id="betaling_transfer" value="transfer" <?php if (($_POST['betaling'] ?? '') === 'transfer') echo 'checked'; ?>></td>
+          <td><label for="betaling_transfer">Ik betaal de aanbetaling per bankoverschrijving. <span class="nadruk">(Gebruik deze optie als het cursusgeld lager is dan <?php echo euro($cursusdata['inschrijfgeld'] * 2); ?>, bijvoorbeeld voor de Centraal-Europese of Tsjechische prijzen. De aanbetaling is vereist voor verdere verwerking)</span></label></td>
         </tr>
       </table>
       <p>Kijk op de pagina <a href="praktisch.php" target="_blank">praktische zaken</a> voor handige manieren van internationaal betalen.</p>

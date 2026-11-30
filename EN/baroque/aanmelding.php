@@ -503,8 +503,8 @@ require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/ToggleText.php');
             <table border="0">
                 <tr>
                     <td class="linkerkolom"><input type="radio" name="betaling"
-                            value="mollie" checked></td>
-                    <td><label>I prefer to pay the deposit of
+                            id="betaling_mollie" value="mollie" <?php if (($_POST['betaling'] ?? 'mollie') === 'mollie') echo 'checked'; ?>></td>
+                    <td><label for="betaling_mollie">I prefer to pay the deposit of
                             <?php echo euro_en($cursusdata['inschrijfgeld']); ?>
                             online, with electronic banking or credit card <span
                                 class="nadruk">(N.B. When sending in this form
@@ -516,9 +516,9 @@ require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/ToggleText.php');
                                 payment)</span></label></td>
                 </tr>
                 <tr>
-                    <td><input type="radio" name="betaling" value="transfer">
+                    <td><input type="radio" name="betaling" id="betaling_transfer" value="transfer" <?php if (($_POST['betaling'] ?? '') === 'transfer') echo 'checked'; ?>>
                     </td>
-                    <td><label>I will paid the deposit by bank transfer <span
+                    <td><label for="betaling_transfer">I will paid the deposit by bank transfer <span
                                 class="nadruk">(Use this option when the course
                                 fee is less than
                                 <?php echo euro_en($cursusdata['inschrijfgeld'] * 2); ?>,

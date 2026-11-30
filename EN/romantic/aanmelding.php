@@ -449,12 +449,12 @@ require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/ToggleText.php');
       <h3>Payment</h3>
       <table border="0">
         <tr>
-          <td class="linkerkolom"><input type="radio" name="betaling" value="mollie" checked></td>
-          <td><label>I prefer to pay the deposit of <?php echo euro_en($cursusdata['inschrijfgeld']); ?> online, with electronic banking or credit card <span class="nadruk">(N.B. When sending in this form you will be directed to our online payment service provider. If the payment is made by credit card, the credit card company will deduct a commission of about 3% from that. We will offset this against the next payment)</span></label></td>
+          <td class="linkerkolom"><input type="radio" name="betaling" id="betaling_mollie" value="mollie" <?php if (($_POST['betaling'] ?? 'mollie') === 'mollie') echo 'checked'; ?>></td>
+          <td><label for="betaling_mollie">I prefer to pay the deposit of <?php echo euro_en($cursusdata['inschrijfgeld']); ?> online, with electronic banking or credit card <span class="nadruk">(N.B. When sending in this form you will be directed to our online payment service provider. If the payment is made by credit card, the credit card company will deduct a commission of about 3% from that. We will offset this against the next payment)</span></label></td>
         </tr>
         <tr>
-          <td><input type="radio" name="betaling" value="transfer"></td>
-          <td><label>I will paid the deposit by bank transfer <span class="nadruk">(Use this option when the course fee is less than <?php echo euro_en($cursusdata['inschrijfgeld'] * 2); ?>, for example for the Central European or Czech prices. Paying the deposit is required for further processing)</span></label></td>
+          <td><input type="radio" name="betaling" id="betaling_transfer" value="transfer" <?php if (($_POST['betaling'] ?? '') === 'transfer') echo 'checked'; ?>></td>
+          <td><label for="betaling_transfer">I will paid the deposit by bank transfer <span class="nadruk">(Use this option when the course fee is less than <?php echo euro_en($cursusdata['inschrijfgeld'] * 2); ?>, for example for the Central European or Czech prices. Paying the deposit is required for further processing)</span></label></td>
         </tr>
       </table>
       <p>Please see the <a href="praktisch.php" target="_blank">practical matters</a> page for convenient ways of international payment.</p>
