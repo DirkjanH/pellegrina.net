@@ -421,22 +421,13 @@ require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/ToggleText.php');
           <td>I am a full-time student or up to 35 years <span class="nadruk">(fee <?php echo euro_en($cursusdata['prijs_student']); ?>, please <a href="contact.php">send in by e-mail</a>
               a copy of proof of registration or passport as proof of age) </span></td>
         </tr>
+        <?php require $_SERVER['DOCUMENT_ROOT'] . '/includes/oost_korting_EN.php'; ?>
         <tr>
           <td class="linkerkolom"><input name="info_korting" type="checkbox" id="info_korting" value="1" <?php
                                                                                                           if (isset($_POST['info_korting']) and $_POST['info_korting'] == 1)
                                                                                                             echo 'checked'; ?>></td>
           <td>I am a music student and wish to receive information about reductions. </td>
         </tr>
-        <tr>
-          <td class="linkerkolom"><input name="oost" type="checkbox" id="oost" value="1" <?php
-                                                                                          if (isset($_POST['oost']) and $_POST['oost'] == 1) echo 'checked'; ?>></td>
-          <td>I am citizen of a Central European
-            or former Soviet Union country and apply for the
-            relevant reduction.<br>
-            <span class="nadruk">(for more information see <a href="/algemeen/CE_prijzen.php" target="_blank">CE
-                prices</a> or <a href="/algemeen/CZ_prijzen.php" target="_blank">České
-                ceny</a>)</span>
-          </td>
         <tr>
           <td colspan="2"><br>
             Remarks and additional information:<br>

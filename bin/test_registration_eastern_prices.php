@@ -1,0 +1,44 @@
+<?php
+
+require_once dirname(__DIR__) . '/includes/functies.php';
+
+function checkEasternPrices($condition, $message) {
+    if (!$condition) throw new RuntimeException($message);
+}
+
+$include = dirname(__DIR__) . '/includes/oost_korting_EN.php';
+foreach (['baroque', 'romantic'] as $course) {
+    $form = file_get_contents(dirname(__DIR__) . "/EN/{$course}/aanmelding.php");
+    $student = strpos($form, 'I am a full-time student or up to 35 years');
+    $choice = strpos($form, '/includes/oost_korting_EN.php');
+    $other = strpos($form, 'name="info_korting"', $student);
+    checkEasternPrices($student !== false && $choice > $student && $choice < $other
+        && substr_count($form, '/includes/oost_korting_EN.php') === 1
+        && !str_contains($form, 'name="oost"'), "{$course}: the Eastern European option must occur once, immediately after the student option.");
+}
+
+$cursusdata = [
+    'prijs_ce' => 1300, 'prijs_ce_student' => 900, 'korting_vroeg' => 100,
+    'prijs_cr' => 24000, 'prijs_cr_student' => 16000, 'korting_vroeg_cr' => 2000,
+];
+foreach ([false, true] as $checked) {
+    $_POST = $checked ? ['oost' => '1'] : [];
+    ob_start();
+    require $include;
+    $html = ob_get_clean();
+    $document = new DOMDocument();
+    checkEasternPrices($document->loadHTML('<?xml encoding="UTF-8"><table>' . $html . '</table>', LIBXML_NOERROR | LIBXML_NOWARNING), 'Cannot parse the discount option.');
+    $xpath = new DOMXPath($document);
+    $inputs = $xpath->query("//input[@type='checkbox' and @name='oost' and @id='oost' and @value='1']");
+    $labels = $xpath->query("//label[@for='oost']");
+    checkEasternPrices($inputs->length === 1 && $inputs->item(0)->hasAttribute('checked') === $checked, 'The discount checkbox must preserve its submitted state.');
+    checkEasternPrices($labels->length === 1 && trim($labels->item(0)->textContent) === 'I am an Eastern European citizen and would like to apply for the reduced price.', 'The checkbox must have the requested label.');
+    $details = $xpath->query("//span[@class='nadruk']");
+    checkEasternPrices($details->length === 1, 'Prices must use the existing small red text style.');
+    $text = preg_replace('/\s+/u', ' ', $details->item(0)->textContent);
+    foreach (['EUR 1.300', 'EUR 900', 'CZK 24.000', 'CZK 16.000', 'EUR 1.200', 'EUR 800', 'CZK 22.000', 'CZK 14.000'] as $price) {
+        checkEasternPrices(str_contains($text, $price), "Missing price {$price}.");
+    }
+    checkEasternPrices($xpath->query("//a[@href='/algemeen/CE_prijzen.php' or @href='/algemeen/CZ_prijzen.php']")->length === 2, 'Both pricing details links must remain available.');
+}
+echo "PASS: both English forms, restored checkbox, and CE/CZ standard, student and early-registration prices.\n";

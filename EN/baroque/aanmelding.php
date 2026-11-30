@@ -480,6 +480,7 @@ require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/ToggleText.php');
                             copy of proof of registration or passport as proof
                             of age) </span></td>
                 </tr>
+                <?php require $_SERVER['DOCUMENT_ROOT'] . '/includes/oost_korting_EN.php'; ?>
                 <tr>
                     <td class="linkerkolom"><input name="info_korting"
                             type="checkbox" id="info_korting" value="1"

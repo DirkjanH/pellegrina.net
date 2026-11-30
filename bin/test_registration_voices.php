@@ -34,7 +34,7 @@ function exec_query($query) {
 function checkVoices($condition, $message) {
     if (!$condition) throw new RuntimeException($message);
 }
-function registerVoices($language, $selection, $withInstrument = true, $gender = 'V', $transfer = false) {
+function registerVoices($language, $selection, $withInstrument = true, $gender = 'V', $transfer = false, $eastern = false) {
     global $voiceRoot, $voiceWrites, $testTransfer;
     $voiceWrites = [];
     $testTransfer = $transfer;
@@ -51,6 +51,7 @@ function registerVoices($language, $selection, $withInstrument = true, $gender =
         'DlnmrId' => 3, 'taal' => $language, 'instr' => ['112'], 'zangstem' => $selection,
     ];
     if ($transfer) $_POST['betaling'] = 'transfer';
+    if ($eastern) $_POST['oost'] = '1';
     if (!$withInstrument) unset($_POST['instr']);
     $maximumleeftijd = 100;
     $minimumleeftijd = 18;
@@ -105,6 +106,11 @@ try {
         checkVoices($result['stored'] && substr_count($sql, "'60, 40'") === 2, "{$language}: singers without an instrument must retain both voices in instr and zangstem.");
         $result = registerVoices($language, ['30'], true, 'X');
         checkVoices($result['stored'] && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, "geslacht='X'"))) === 1, "{$language}: gender X must be accepted and stored.");
+        foreach ([false, true] as $eastern) {
+            $result = registerVoices($language, ['30'], true, 'V', false, $eastern);
+            $expected = $eastern ? 'oost=1' : 'oost=0';
+            checkVoices($result['stored'] && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, $expected))) === 1, "{$language}: Eastern European discount choice must be stored.");
+        }
         $result = registerVoices($language, ['30'], true, 'V', true);
         $sql = end($result['writes']);
         checkVoices($result['stored'] && preg_match("/^UPDATE inschrijving SET betaalstatus = 'transfer', random_id = '[0-9a-f]{8}' WHERE InschId = 42;$/", $sql) === 1,
