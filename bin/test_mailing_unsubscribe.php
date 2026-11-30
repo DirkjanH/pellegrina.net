@@ -329,6 +329,18 @@ try {
     } catch (RuntimeException $exception) {
         checkUnsubscribe($exception->getMessage() === 'Dit adres is afgemeld.', 'Unexpected error for an unsubscribed address.');
     }
+    $stmt->execute([6, '{voornaam}|{cursus}|{password}|{password}', 'Passwords', 'info@pellegrina.net', 'La Pellegrina', '', 0, '2026-01-01', '']);
+    $insertPasswords = $db->prepare('INSERT INTO mailing_adressen (mailingId_FK, naam, voornaam, email, cursus, password, DlnmrId, kenmerk) VALUES (6, ?, ?, ?, ?, ?, ?, ?)');
+    $insertPasswords->execute(['Known', 'Known', 'known@example.org', '', '0', '', 'track']);
+    $insertPasswords->execute(['Empty', 'Empty', 'empty@example.org', '', '', '', 'track']);
+    $insertPasswords->execute(['Null', 'Null', 'null@example.org', '', null, '', 'track']);
+    mailingInWachtrij($db, 6);
+    mailingVerzendBlok($db, 6, static fn() => new LPmailer());
+    $sent = array_map(static fn($line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR), file($root . '/sent', FILE_IGNORE_NEW_LINES));
+    $passwordMessages = array_slice($sent, -3);
+    checkUnsubscribe($passwordMessages[0]['body'] === 'Known|{cursus}|0|0', 'Known passwords must be preserved.');
+    checkUnsubscribe($passwordMessages[1]['body'] === 'Empty|{cursus}|????|????', 'Empty passwords must be replaced with question marks.');
+    checkUnsubscribe($passwordMessages[2]['body'] === 'Null|{cursus}|????|????', 'Missing passwords must be replaced with question marks.');
     echo "PASS: unsubscribe, queued mailing, batching, resumption and failure handling.\n";
 } finally {
     if (is_resource($server)) {
@@ -338,6 +350,7 @@ try {
     unset($exception);
     $stmt = null;
     $insert = null;
+    $insertPasswords = null;
     $db = null;
     gc_collect_cycles();
     foreach (['status', 'db.sqlite', 'server.log', 'sent', 'afmelden.php', 'send.php', 'statistiek_mailing.php', 'connections/connect_PDO.php', 'includes/functies.php', 'includes/mailing_afmelden.php', 'includes/mailing_verzenden.php', 'includes/includes2027.php', 'includes/mailfuncties.inc.php', 'vendor/autoload.php'] as $file) {

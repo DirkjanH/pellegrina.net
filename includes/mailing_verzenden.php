@@ -110,6 +110,8 @@ function mailingVerzendBlok(PDO $db, int $mailingId, callable $maakMailer): void
         foreach (['voornaam', 'naam', 'cursus', 'password'] as $veld) {
             if (isset($adres[$veld]) && $adres[$veld] !== '') {
                 $body = str_replace('{' . $veld . '}', $adres[$veld], $body);
+            } elseif ($veld === 'password') {
+                $body = str_replace('{password}', '????', $body);
             }
         }
         $encrypt = '';
