@@ -36,7 +36,10 @@ foreach (['EN', 'NL'] as $language) {
     $inputs = $xpath->query("//input[@type='checkbox' and @name='oost' and @id='oost' and @value='1']");
     $labels = $xpath->query("//label[@for='oost']");
     checkEasternPrices($inputs->length === 1 && $inputs->item(0)->hasAttribute('checked') === $checked, 'The discount checkbox must preserve its submitted state.');
-    checkEasternPrices($labels->length === 1 && trim($labels->item(0)->textContent) === 'I am an Eastern European citizen and would like to apply for the reduced price.', 'The checkbox must have the requested label.');
+    $label = $language === 'EN'
+        ? 'I am an Eastern European citizen and would like to apply for the reduced price.'
+        : 'Ik ben burger van een Oost-Europees land en wil graag het gereduceerde tarief aanvragen.';
+    checkEasternPrices($labels->length === 1 && trim($labels->item(0)->textContent) === $label, 'The checkbox must have the requested label.');
     $details = $xpath->query("//span[@class='nadruk']");
     checkEasternPrices($details->length === 1, 'Prices must use the existing small red text style.');
     $text = preg_replace('/\s+/u', ' ', $details->item(0)->textContent);

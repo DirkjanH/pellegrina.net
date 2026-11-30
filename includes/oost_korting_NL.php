@@ -1,7 +1,7 @@
 <tr>
   <td class="linkerkolom"><input name="oost" type="checkbox" id="oost" value="1"
       <?php if (isset($_POST['oost']) and $_POST['oost'] == 1) echo 'checked'; ?>></td>
-  <td><label for="oost">I am an Eastern European citizen and would like to apply for the reduced price.</label><br>
+  <td><label for="oost">Ik ben burger van een Oost-Europees land en wil graag het gereduceerde tarief aanvragen.</label><br>
     <span class="nadruk">
       CE: <?php echo euro($cursusdata['prijs_ce']); ?>; studenten/tot en met 35 jaar: <?php echo euro($cursusdata['prijs_ce_student']); ?><br>
       CZ (Tsjechië/Slowakije): <?php echo czk($cursusdata['prijs_cr']); ?>; studenten/tot en met 35 jaar: <?php echo czk($cursusdata['prijs_cr_student']); ?><br>
