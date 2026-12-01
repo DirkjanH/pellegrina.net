@@ -1,5 +1,6 @@
 <?php //Connection statement
 require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/includes2027.php');
+require_once dirname(__DIR__) . '/includes/telefoonnummers.php';
 $CursusId = $eerstecursus;
 if (isset($_GET['cursus']) and $_GET['cursus'] != "")
 	$CursusId = $_GET['cursus'] + $cursus_offset; // cursusnummer
@@ -109,7 +110,6 @@ echo '</pre>';
 									<th><input type="submit" name="sorteer" value="Instruments:" accesskey="I"></th>
 									<th><input type="submit" name="sorteer" value="Singing voice:" accesskey="V"></th>
 									<th>Telephone:</th>
-									<th>Mobile:</th>
 								</tr>
 								<?php
 								while (!$Cursus->EOF) {
@@ -129,8 +129,7 @@ echo '</pre>';
 										<td class="klein"><?php echo $Cursus->Fields('naam'); ?>&nbsp;</td>
 										<td class="klein"><?php echo $instr; ?>&nbsp;</td>
 										<td class="klein"><?php echo $zangstem; ?>&nbsp;</td>
-										<td class="klein"><?php echo $Cursus->Fields('telefoon'); ?>&nbsp;</td>
-										<td class="klein"><?php echo $Cursus->Fields('mobiel'); ?>&nbsp;</td>
+										<td class="klein"><?php echo htmlspecialchars(telefoonSamenvoegen($Cursus->Fields('telefoon'), $Cursus->Fields('mobiel')), ENT_QUOTES, 'UTF-8'); ?>&nbsp;</td>
 									</tr>
 								<?php
 									$Cursus->MoveNext();

@@ -8,6 +8,7 @@ Kint::$enabled_mode = false;
 require_once('GeneratePassword.php');
 require_once $_SERVER["DOCUMENT_ROOT"] . '/includes/mailfuncties.inc.php';
 require_once __DIR__ . '/inschrijving_herhaling.php';
+require_once __DIR__ . '/telefoonnummers.php';
 
 if (isset($_POST['submit']) && $_POST['submit'] === 'submit') {
 	if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -61,6 +62,7 @@ if (isset($_GET['Zoek']) and $_GET['pw'] != '' and empty($_POST)) {
 
 if (isset($oude_gegevens) and is_array($oude_gegevens)) {
 	$_POST = $oude_gegevens;
+	$_POST['telefoon'] = telefoonSamenvoegen($_POST['telefoon'] ?? '', $_POST['mobiel'] ?? '');
 	if ($_POST['instr'] != "")
 		$instr = $_POST['instr'];
 	else {
@@ -85,6 +87,7 @@ $_POST['zangstem'] = implode(', ', $stemsoorten);
 d($instrumentcodetabel, $_POST);
 
 if ((isset($_POST['submit'])) && ($_POST['submit'] == 'submit')) {
+	$_POST['telefoon'] = telefoonSamenvoegen($_POST['telefoon'] ?? '', $_POST['mobiel'] ?? '');
 	// corrigeer
 	if (empty($_POST['land'])) $_POST['land'] = "Netherlands";
 	if (isset($_POST['voornaam'])) $_POST['voornaam'] = stripslashes(rtrim(ucfirst($_POST['voornaam'])));
@@ -179,6 +182,30 @@ if ((isset($_POST['submit'])) && ($_POST['submit'] == 'submit')) {
 		$fout .= "   <li>Your email address is not or not correctly filled out</li>\n";
 	} else $_POST['email'] = strtolower($_POST['email']);
 
+	if (empty($_POST['DlnmrId']) && !empty($_POST['voornaam']) && !empty($_POST['achternaam']) && !empty($_POST['email'])) {
+		$bestaand = select_query(sprintf("SELECT DlnmrId, telefoon, mobiel FROM dlnmr WHERE naam=%s AND email=%s", quote($naam), quote($_POST['email'])), 1);
+		if (is_array($bestaand) && isset($bestaand['DlnmrId'])) {
+			$bestaandDlnmrId = $bestaand['DlnmrId'];
+			$_POST['telefoon'] = telefoonSamenvoegen($_POST['telefoon'], telefoonSamenvoegen($bestaand['telefoon'], $bestaand['mobiel']));
+		}
+	}
+	try {
+		$telefoonPast = telefoonPastInKolom($_POST['telefoon'], 'dlnmr');
+	} catch (RuntimeException $exception) {
+		error_log($exception->getMessage());
+		$telefoonPast = null;
+		$error = true;
+		$fout .= "   <li>The telephone field could not be checked. Please try again or contact us.</li>\n";
+	} catch (InvalidArgumentException $exception) {
+		$telefoonPast = null;
+		$error = true;
+		$fout .= "   <li>The telephone field contains invalid text.</li>\n";
+	}
+	if ($telefoonPast === false) {
+		$error = true;
+		$fout .= "   <li>The telephone field is too long. Please shorten it or contact us.</li>\n";
+	}
+
 	// check inschrijving voor welke cursus:
 	if (empty($_POST['CursusId_FK'])) {
 		$error = true;
@@ -272,13 +299,7 @@ FOUT;
 		else exit('Error: No valid address data!!!');
 
 		if (isset($_POST['DlnmrId']) and $_POST['DlnmrId'] != "") $dlnmr = $_POST['DlnmrId'];
-		else {
-			$f_naam = '-1';
-			if (isset($naam)) $f_naam = $naam;
-			$f_email = '-1';
-			if (isset($_POST['email'])) $f_email = $_POST['email'];
-			$dlnmr = select_query(sprintf("SELECT DlnmrId FROM dlnmr WHERE naam=%s AND email=%s", quote($f_naam), quote($f_email)), 0);
-		}
+		else $dlnmr = $bestaandDlnmrId ?? false;
 
 		if (isset($dlnmr) and $dlnmr != "") {
 			d($_POST['AdresId_FK']);
@@ -288,7 +309,7 @@ FOUT;
 					AdresId_FK=%s WHERE DlnmrId=%s", quote($_POST['voornaam']), quote($_POST['tussenvoegsels']), quote($_POST['achternaam']), quote($naam), quote(
 				$geboortedatum,
 				"date"
-			), quote($_POST['geslacht']), quote($_POST['taal']), quote($_POST['telefoon']), quote($_POST['mobiel']), quote($_POST['email']), quote($_POST['dieet']), quote($_POST['publiciteit']), quote($_POST['naam_aanbrenger']), quote($_POST['publiciteit_tx']), isset($_POST['oost']) ? 1 : 0, isset($_POST['student']) ? 1 : 0, quote($_POST['AdresId_FK']), quote($dlnmr));
+			), quote($_POST['geslacht']), quote($_POST['taal']), quote($_POST['telefoon']), quote(''), quote($_POST['email']), quote($_POST['dieet']), quote($_POST['publiciteit']), quote($_POST['naam_aanbrenger']), quote($_POST['publiciteit_tx']), isset($_POST['oost']) ? 1 : 0, isset($_POST['student']) ? 1 : 0, quote($_POST['AdresId_FK']), quote($dlnmr));
 		} else {
 			$password = generatePassword(4, true, false, true, false);
 			d($_POST['AdresId_FK']);
@@ -307,7 +328,7 @@ FOUT;
 				quote($_POST['geslacht']),
 				quote($_POST['taal']),
 				quote($_POST['telefoon']),
-				quote($_POST['mobiel']),
+				quote(''),
 				quote($_POST['email']),
 				quote($_POST['dieet']),
 				quote($_POST['publiciteit']),

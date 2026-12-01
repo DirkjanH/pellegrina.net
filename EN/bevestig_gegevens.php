@@ -4,6 +4,7 @@
 error_reporting( E_ALL );
 
 require_once( $_SERVER[ 'DOCUMENT_ROOT' ] . '/includes/' );
+require_once dirname(__DIR__) . '/includes/telefoonnummers.php';
 require_once( $_SERVER[ "DOCUMENT_ROOT" ] . '/vendor/autoload.php' );
 
 Kint::$enabled_mode = false;
@@ -125,9 +126,7 @@ else exit('This participant does not exist. The program is now being terminated.
 		</tr>
 		<tr>
 			<td class="vraag">Telephone:</td>
-			<td><?php echo($dlnmr['telefoon']); ?></td>
-			<td class="vraag">Mobile/Cell:</td>
-			<td><?php echo($dlnmr['mobiel']); ?></td>
+			<td colspan="3"><?php echo htmlspecialchars(telefoonSamenvoegen($dlnmr['telefoon'], $dlnmr['mobiel']), ENT_QUOTES, 'UTF-8'); ?></td>
 			<td class="vraag">E-mail:</td>
 			<td><?php echo($dlnmr['email']); ?></td>
 		</tr>

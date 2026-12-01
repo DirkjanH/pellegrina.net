@@ -1,5 +1,6 @@
 <?php //Connection statement
 include_once($_SERVER['DOCUMENT_ROOT'] . '/includes/includes2027.php');
+require_once dirname(__DIR__) . '/includes/telefoonnummers.php';
 // stel php in dat deze fouten weergeeft
 //ini_set('display_errors', 1);
 error_reporting(E_ALL);
@@ -68,6 +69,22 @@ if (empty($_POST["submitten"])) {
 	$docent = select_query($query_docent, 1);
 }
 
+if (isset($_POST["submitten"]) && in_array($_POST["submitten"], ['Voeg toe', 'Update'], true)) {
+	$_POST['telefoon'] = telefoonSamenvoegen($_POST['telefoon'] ?? '', $_POST['mobiel'] ?? '');
+	try {
+		$telefoonPast = telefoonPastInKolom($_POST['telefoon'], 'docenten');
+	} catch (RuntimeException $exception) {
+		error_log($exception->getMessage());
+		http_response_code(500);
+		exit('Het telefoonveld kon niet worden gecontroleerd. De gegevens zijn niet opgeslagen.');
+	} catch (InvalidArgumentException $exception) {
+		exit('Het telefoonveld bevat ongeldige tekst. De gegevens zijn niet opgeslagen.');
+	}
+	if (!$telefoonPast) {
+		exit('Het telefoonveld is te lang. De gegevens zijn niet opgeslagen.');
+	}
+}
+
 if (isset($_POST["submitten"])) switch ($_POST["submitten"]) {
 	case "Voeg toe":
 		$insertSQL = sprintf(
@@ -81,7 +98,7 @@ if (isset($_POST["submitten"])) switch ($_POST["submitten"]) {
 			GetSQLValueString($_POST['plaats'], "text"),
 			GetSQLValueString($_POST['land'], "text"),
 			GetSQLValueString($_POST['telefoon'], "text"),
-			GetSQLValueString($_POST['mobiel'], "text"),
+			GetSQLValueString('', "text"),
 			GetSQLValueString($_POST['email'], "text"),
 			GetSQLValueString($_POST['vak'], "text"),
 			GetSQLValueString($_POST['cursus'], "text"),
@@ -109,7 +126,7 @@ if (isset($_POST["submitten"])) switch ($_POST["submitten"]) {
 			GetSQLValueString($_POST['plaats'], "text"),
 			GetSQLValueString($_POST['land'], "text"),
 			GetSQLValueString($_POST['telefoon'], "text"),
-			GetSQLValueString($_POST['mobiel'], "text"),
+			GetSQLValueString('', "text"),
 			GetSQLValueString($_POST['email'], "text"),
 			GetSQLValueString($_POST['vak'], "text"),
 			GetSQLValueString($_POST['cursus'], "text"),
@@ -267,9 +284,7 @@ $docenteninfo = select_query($query_docenten);
                             <br>Land:&nbsp;<input name="land" type="text"
                                 value="<?php echo $docent['land']; ?>">&nbsp;Telefoon:&nbsp;<input
                                 name="telefoon" type="text"
-                                value="<?php echo $docent['telefoon']; ?>">&nbsp;Mobiel:&nbsp;<input
-                                name="mobiel" type="text"
-                                value="<?php echo $docent['mobiel']; ?>">&nbsp;Email:&nbsp;<input
+                                value="<?php echo htmlspecialchars(telefoonSamenvoegen($docent['telefoon'] ?? '', $docent['mobiel'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">&nbsp;Email:&nbsp;<input
                                 name="email" type="text"
                                 value="<?php echo $docent['email']; ?>">&nbsp;Vak:&nbsp;<input
                                 name="vak" type="text"

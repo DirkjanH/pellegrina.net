@@ -4,6 +4,7 @@
 error_reporting(E_ALL);
 
 require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/includes2027.php');
+require_once dirname(__DIR__) . '/includes/telefoonnummers.php';
 require_once($_SERVER['DOCUMENT_ROOT'] . '/vendor/autoload.php');
 
 use Pelago\Emogrifier\CssInliner;
@@ -75,6 +76,7 @@ $to = stripslashes($dlnmr['email']);
 $subject = "Application for La Pellegrina Summer School '{$cursus['cursusnaam_en']}'";
 
 // maak de tekst van het emailbericht aan:
+$telefoon = telefoonSamenvoegen($dlnmr['telefoon'] ?? '', $dlnmr['mobiel'] ?? '');
 $message =
 	<<<MESSAGE
 	<p>Dear {$dlnmr['voornaam']},</p>
@@ -83,10 +85,8 @@ $message =
 		<li>Name: {$dlnmr['naam']}</li>
 		<li>Registration nr.: {$dlnmr['InschId']}</li>
 		<li>Address: {$dlnmr['adres']}</li>
-		<li>Tel. {$dlnmr['telefoon']}
+		<li>Tel. {$telefoon}</li>
 MESSAGE;
-if ($dlnmr['mobiel'] != '') $message .= " | mobile {$dlnmr['mobiel']}</li>";
-else $message .= "</li>";
 
 if (!empty($dlnmr['oost'])) {
 	$message .= "<li>You have applied for the reduced CE/CZ rate.</li>\n";

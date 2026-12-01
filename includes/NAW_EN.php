@@ -109,13 +109,8 @@
           </tr>
           <tr>
             <td>Telephone:</td>
-            <td><input type="tel" name="telefoon"
-                value="<?php if (isset($_POST['telefoon'])) echo $_POST['telefoon']; ?>" /></td>
-            <td>&nbsp;</td>
-            <td>Mobile/cell phone:&#160;</td>
-            <td><input type="tel"
-                name="mobiel"
-                value="<?php if (isset($_POST['mobiel'])) echo $_POST['mobiel']; ?>" /></td>
+            <td colspan="4"><input type="tel" name="telefoon" class="lange_input"
+                value="<?php echo htmlspecialchars($_POST['telefoon'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" /></td>
           </tr>
           <tr>
             <td>Email:</td>

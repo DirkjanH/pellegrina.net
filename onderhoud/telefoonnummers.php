@@ -3,6 +3,7 @@ require_once('../connections/inschrijf_oud.php');
 
 //Aditional Functions
 require_once('../includes/functions.inc.php');
+require_once dirname(__DIR__) . '/includes/telefoonnummers.php';
 
 // begin Recordset
 $colname__Recordset1 = '-1';
@@ -14,36 +15,33 @@ $Recordset1 = $inschrijf->SelectLimit($query_Recordset1) or die($inschrijf->Erro
 $totalRows_Recordset1 = $Recordset1->RecordCount();
 // end Recordset
 
-if (isset($_POST['telefoon']) and $_POST['telefoon'] !== "") $tel = $_POST['telefoon'];
-if (isset($_POST['mobiel']) and $_POST['mobiel'] !== "") $mobiel = $_POST['mobiel'];
+if (isset($_POST['telefoon']) || isset($_POST['mobiel'])) {
+  $tel = telefoonSamenvoegen($_POST['telefoon'] ?? '', $_POST['mobiel'] ?? '');
+}
 if (isset($_POST['email']) and $_POST['email'] !== "") $email = $_POST['email'];
 if (isset($_POST['land']) and $_POST['land'] !== "") $land = $_POST['land'];
-
-// echo "Tel = $tel, mobiel = $mobiel, email = $email.<br>";
 
 // build the form action
 $editFormAction = $_SERVER['PHP_SELF'] . (isset($_SERVER['QUERY_STRING']) ? "?" . $_SERVER['QUERY_STRING'] : "");
 
-if ((isset($_POST["bewerk"])) && ($_POST["bewerk"] == "bewerk")) {
-	if (isset($_POST['telefoon']) and stristr($_POST['telefoon'], "+") === false) $tel = '+31 (' . ltrim($_POST['telefoon'], '0');
-	$oud = array("-", " ", ".", "/");
-	$tel = str_replace("-", ") ", $tel);
-	if (!strpos($tel, ") ")) $tel = substr_replace($tel, ") ", strpos($tel, " ", 5), 1);
-	if (isset($_POST['mobiel']) and $_POST['mobiel'] !== "" and stristr($_POST['mobiel'], "+") === false) {
-		$mobiel = '+31' . ltrim($_POST['mobiel'], '0');
-		$mobiel = str_replace($oud, "", $mobiel);
-		$mobiel = chunk_split($mobiel, 3, " ");
-		}
+if (isset($_POST['bewerk']) && $_POST['bewerk'] === 'bewerk') {
+  $tel = telefoonFormatteren($tel ?? '');
 }
-// echo "Na Bewerking: Tel = $tel, mobiel = $mobiel, email = $email.<br>";
 
 if ((isset($_POST["bewaar"])) && ($_POST["bewaar"] == "bewaar")) {
-
-//echo "Na drukken op Bewaar: Tel = $tel, mobiel = $mobiel, email = $email.<br>";
+  $kolom = $inschrijf->Execute("SELECT CHARACTER_MAXIMUM_LENGTH FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'inschrijvingen' AND COLUMN_NAME = 'telefoon'") or die($inschrijf->ErrorMsg());
+  $lengte = $kolom->Fields('CHARACTER_MAXIMUM_LENGTH');
+  if (!is_numeric($lengte)) die('De maximale lengte van het telefoonveld kon niet worden bepaald.');
+  try {
+    $telefoonPast = telefoonPastBinnenLengte($tel ?? '', (int) $lengte);
+  } catch (InvalidArgumentException $exception) {
+    exit('Het telefoonveld bevat ongeldige tekst. De gegevens zijn niet opgeslagen.');
+  }
+  if (!$telefoonPast) die('Het telefoonveld is te lang. De gegevens zijn niet opgeslagen.');
 
   $updateSQL = sprintf("UPDATE inschrijvingen SET telefoon=%s, mobiel=%s, email=%s, land=%s WHERE InschId=%s",
-                       GetSQLValueString($_POST['telefoon'], "text"),
-                       GetSQLValueString($_POST['mobiel'], "text"),
+                       GetSQLValueString($tel ?? '', "text"),
+                       GetSQLValueString('', "text"),
                        GetSQLValueString($_POST['email'], "text"),
                        GetSQLValueString($_POST['land'], "text"),
                        GetSQLValueString($_GET['InschId'], "int"));
@@ -83,12 +81,7 @@ if ((isset($_POST["bewaar"])) && ($_POST["bewaar"] == "bewaar")) {
       </tr>
       <tr valign="baseline">
          <td nowrap align="right">Telefoon:</td>
-         <td><input type="text" name="telefoon" value="<?php if (!isset($tel)) echo $Recordset1->Fields('telefoon'); else echo $tel;
-?>" size="32" /></td>
-      </tr>
-      <tr valign="baseline">
-         <td nowrap align="right">Mobiel:</td>
-         <td><input type="text" name="mobiel" value="<?php if (!isset($mobiel)) echo $Recordset1->Fields('mobiel'); else echo $mobiel; ?>" size="32" /></td>
+         <td><input type="text" name="telefoon" value="<?php echo htmlspecialchars($tel ?? telefoonSamenvoegen($Recordset1->Fields('telefoon'), $Recordset1->Fields('mobiel')), ENT_QUOTES, 'UTF-8'); ?>" size="32" /></td>
       </tr>
       <tr valign="baseline">
          <td nowrap align="right">Email:</td>

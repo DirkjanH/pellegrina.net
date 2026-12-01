@@ -214,6 +214,10 @@ namespace {
 			'English failed page then webhook' => ['language' => 'en', 'status' => 'failed', 'endpoints' => ['dank-EN', 'current'], 'mails' => 1, 'database' => true],
 		];
 		foreach (['NL', 'EN'] as $language) {
+			$cases["{$language} combined phone numbers"] = [
+				'status' => 'transfer', 'mails' => 1, 'endpoint' => 'dank-' . $language,
+				'phones' => ['telefoon' => '030123', 'mobiel' => '06123'],
+			];
 			foreach (['open', 'pending', 'authorized', 'failed', 'expired', 'canceled', 'paid', 'transfer'] as $status) {
 				$final = in_array($status, ['failed', 'expired', 'canceled', 'paid', 'transfer'], true);
 				$cases["{$language} thank-you page: {$status}"] = [
@@ -239,7 +243,7 @@ namespace {
 			}
 			if (is_file($root . '/mails')) unlink($root . '/mails');
 			if (isset($case['marker'])) file_put_contents($root . '/mail_sent/' . $case['marker'], 'sent');
-			file_put_contents($root . '/fixture.json', json_encode(array_merge($base, $case['discounts'] ?? [], [
+			file_put_contents($root . '/fixture.json', json_encode(array_merge($base, $case['discounts'] ?? [], $case['phones'] ?? [], [
 				'dankmail_verzonden' => $case['date'] ?? null, 'status' => $case['status'] ?? 'paid',
 				'mislukkingsmail_verzonden' => $case['failure_date'] ?? null,
 				'betaalstatus' => $case['status'] ?? 'paid',
@@ -293,6 +297,9 @@ namespace {
 					$is_final = in_array($status, ['paid', 'failed', 'expired', 'canceled', 'transfer'], true);
 					$thank_you = str_contains($output, $endpoint === 'dank-EN' ? 'Thank you for registering' : 'Bedankt voor je inschrijving');
 					if ($thank_you !== $is_final) throw new \RuntimeException($name . ': incorrect thank-you page for ' . $status);
+					if (isset($case['phones']) && !str_contains($output, '<li>Tel. 030123 / 06123</li>')) {
+						throw new \RuntimeException($name . ': both telephone numbers must appear together on the page');
+					}
 					if ($is_final && $endpoint === 'dank-NL'
 						&& (!str_contains($output, 'Als je je persoonlijke inlogcode') || !str_contains($output, 'met je persoonlijke gegevens.'))) {
 						throw new \RuntimeException($name . ': thank-you page must use informal address');
@@ -321,6 +328,9 @@ namespace {
 			if ($mail_count !== $case['mails']) throw new \RuntimeException($name . ': unexpected mail count ' . $mail_count);
 			if ($mail_count) {
 				$mail = json_decode(file($root . '/mails')[0], true, 512, JSON_THROW_ON_ERROR);
+				if (isset($case['phones']) && !str_contains($mail['body'], '<li>Tel. 030123 / 06123</li>')) {
+					throw new \RuntimeException($name . ': both telephone numbers must appear together in the mail');
+				}
 				if (isset($case['discounts'])) {
 					foreach ($messages as $key => $message) {
 						if (str_contains($mail['body'], $message) !== (bool) $case['discounts'][$key]) {

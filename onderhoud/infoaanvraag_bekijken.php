@@ -1,6 +1,7 @@
 <?php
 //Connection statement
 require_once('../connections/aanvraag.php');
+require_once dirname(__DIR__) . '/includes/telefoonnummers.php';
 
 // begin Recordset
 $maxRows_infoaanvraag = 20;
@@ -127,12 +128,6 @@ $infoaanvraag->MoveNext();
 
 <td>
 <div class="c1">
-<strong>mobiel</strong>
-</div>
-</td>
-
-<td>
-<div class="c1">
 <strong>email</strong>
 </div>
 </td>
@@ -212,13 +207,7 @@ echo ' ' . $infoaanvraag->Fields('achternaam'); ?>
 
 <td>
 <div class="klein_c1">
-<?php echo $infoaanvraag->Fields('telefoon'); ?>
-</div>
-</td>
-
-<td>
-<div class="klein_c1">
-<?php echo $infoaanvraag->Fields('mobiel'); ?>
+<?php echo htmlspecialchars(telefoonSamenvoegen($infoaanvraag->Fields('telefoon'), $infoaanvraag->Fields('mobiel')), ENT_QUOTES, 'UTF-8'); ?>
 </div>
 </td>
 

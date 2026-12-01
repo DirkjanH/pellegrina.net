@@ -34,6 +34,7 @@ if (PHP_SAPI === 'cli-server') {
             return [['id' => 112, 'nl' => 'traverso', 'en' => 'flute']];
         }
         if (str_starts_with($query, 'SELECT InschId')) return false;
+        if (str_starts_with($query, 'SELECT CHARACTER_MAXIMUM_LENGTH')) return 255;
         throw new RuntimeException('Unexpected query: ' . $query);
     }
     function exec_query($query) {

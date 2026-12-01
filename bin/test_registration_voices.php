@@ -12,6 +12,7 @@ function safestrtotime($format, $date) { return (new DateTimeImmutable($date))->
 function validate($value, $type, $length) { return filter_var($value, FILTER_VALIDATE_EMAIL) !== false; }
 function lastID() { return 42; }
 function select_query($query, $index = 2) {
+    global $phoneLimit, $existingParticipant;
     if (str_starts_with($query, 'SELECT * FROM instr')) {
         return [
             ['id' => 112, 'nl' => 'traverso', 'en' => 'flute'],
@@ -20,6 +21,9 @@ function select_query($query, $index = 2) {
         ];
     }
     if (str_starts_with($query, 'SELECT InschId')) return false;
+    if (str_starts_with($query, 'SELECT CHARACTER_MAXIMUM_LENGTH')) return $phoneLimit;
+    if (str_starts_with($query, 'SELECT DlnmrId, telefoon, mobiel')) return $existingParticipant;
+    if (str_contains($query, 'WHERE d.password')) return $existingParticipant;
     throw new RuntimeException('Unexpected fixture query: ' . $query);
 }
 function exec_query($query) {
@@ -34,8 +38,8 @@ function exec_query($query) {
 function checkVoices($condition, $message) {
     if (!$condition) throw new RuntimeException($message);
 }
-function registerVoices($language, $selection, $withInstrument = true, $gender = 'V', $transfer = false, $eastern = false) {
-    global $voiceRoot, $voiceWrites, $testTransfer;
+function registerVoices($language, $selection, $withInstrument = true, $gender = 'V', $transfer = false, $eastern = false, $phonePost = []) {
+    global $voiceRoot, $voiceWrites, $testTransfer, $phoneLimit, $existingParticipant;
     $voiceWrites = [];
     $testTransfer = $transfer;
     $_GET = [];
@@ -50,6 +54,12 @@ function registerVoices($language, $selection, $withInstrument = true, $gender =
         'zanger' => 'on', 'voorwaarden' => 'akkoord', 'AdresId' => 2,
         'DlnmrId' => 3, 'taal' => $language, 'instr' => ['112'], 'zangstem' => $selection,
     ];
+    $phoneLimit = $phonePost['limit'] ?? 255;
+    $existingParticipant = $phonePost['existing'] ?? false;
+    if (isset($phonePost['telefoon'])) $_POST['telefoon'] = $phonePost['telefoon'];
+    if (isset($phonePost['mobiel'])) $_POST['mobiel'] = $phonePost['mobiel'];
+    else unset($_POST['mobiel']);
+    if (array_key_exists('existing', $phonePost)) unset($_POST['DlnmrId']);
     if ($transfer) $_POST['betaling'] = 'transfer';
     if ($eastern) $_POST['oost'] = '1';
     if (!$withInstrument) unset($_POST['instr']);
@@ -69,7 +79,29 @@ function registerVoices($language, $selection, $withInstrument = true, $gender =
     return ['stored' => $stored, 'selection' => $_POST['zangstem'], 'codes' => $stemsoorten, 'writes' => $voiceWrites, 'html' => $html];
 }
 
+function loadOldPhone($language, $telephone, $mobile) {
+    global $voiceRoot, $existingParticipant;
+    $existingParticipant = [
+        'telefoon' => $telephone, 'mobiel' => $mobile, 'instr' => '112',
+        'zangstem' => '', 'geboortedatum' => '2000-02-29',
+    ];
+    $_GET = ['Zoek' => '1', 'pw' => 'test'];
+    $_POST = [];
+    $_SERVER['DOCUMENT_ROOT'] = $voiceRoot;
+    $_SERVER['PHP_SELF'] = "/{$language}/romantic/aanmelding.php";
+    $mollie = null;
+    ob_start();
+    try {
+        require dirname(__DIR__) . "/includes/aanmelding.{$language}.php";
+    } finally {
+        ob_end_clean();
+    }
+    return $_POST['telefoon'];
+}
+
 set_error_handler(static function ($severity, $message, $file, $line) {
+    if ($severity === E_WARNING && basename($file) === 'GeneratePassword.php'
+        && in_array($message, ['A non-numeric value encountered', 'Undefined variable $pwd'], true)) return true;
     throw new ErrorException($message, 0, $severity, $file, $line);
 });
 
@@ -84,6 +116,9 @@ $stub = $voiceRoot . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'm
 file_put_contents($stub, '<?php');
 try {
     foreach (['NL', 'EN'] as $language) {
+        checkVoices(loadOldPhone($language, '', '06123') === '06123', "{$language}: an old mobile-only number must be loaded.");
+        checkVoices(loadOldPhone($language, '030123', '06123') === '030123 / 06123', "{$language}: both old numbers must be loaded.");
+        checkVoices(loadOldPhone($language, '030123 / 06123', '06123') === '030123 / 06123', "{$language}: old numbers must not be duplicated.");
         foreach ([
             [['30', '20'], '30, 20'],
             [['60', '40'], '60, 40'],
@@ -115,6 +150,26 @@ try {
         $sql = end($result['writes']);
         checkVoices($result['stored'] && preg_match("/^UPDATE inschrijving SET betaalstatus = 'transfer', random_id = '[0-9a-f]{8}' WHERE InschId = 42;$/", $sql) === 1,
             "{$language}: bank transfer must store its status and booking reference without calling Mollie.");
+        $result = registerVoices($language, ['30'], true, 'V', false, false, ['telefoon' => '030123', 'mobiel' => '06123']);
+        checkVoices($result['stored'] && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, "telefoon='030123 / 06123', mobiel=''"))) === 1,
+            "{$language}: both old form fields must be saved together without a separate mobile value.");
+        $result = registerVoices($language, ['30'], true, 'V', false, false, ['telefoon' => '06123', 'existing' => false]);
+        checkVoices($result['stored'] && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, "INSERT INTO dlnmr") && str_contains($sql, "'06123', ''"))) === 1,
+            "{$language}: a new participant must store the telephone number without a separate mobile value.");
+        $result = registerVoices($language, ['30'], true, 'V', false, false, [
+            'telefoon' => '06123', 'existing' => ['DlnmrId' => 3, 'telefoon' => '030123', 'mobiel' => '06123'],
+        ]);
+        checkVoices($result['stored'] && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, "telefoon='06123 / 030123', mobiel=''"))) === 1,
+            "{$language}: matching an existing participant must preserve and deduplicate old numbers.");
+        $result = registerVoices($language, ['30'], true, 'V', false, false, ['telefoon' => '123456', 'limit' => 5]);
+        checkVoices(!$result['stored'] && $result['writes'] === [] && str_contains($result['html'], 'aanmeldingsprobleem'),
+            "{$language}: an oversized telephone value must not be written.");
+        $result = registerVoices($language, ['30'], true, 'V', false, false, ['telefoon' => '123', 'limit' => false]);
+        checkVoices(!$result['stored'] && $result['writes'] === [] && str_contains($result['html'], 'aanmeldingsprobleem'),
+            "{$language}: unavailable column metadata must be reported without writing.");
+        $result = registerVoices($language, ['30'], true, 'V', false, false, ['telefoon' => "\xFF"]);
+        checkVoices(!$result['stored'] && $result['writes'] === [] && str_contains($result['html'], 'aanmeldingsprobleem'),
+            "{$language}: invalid telephone text must be reported without writing.");
         echo "PASS: {$language} multiple voices, mixed solo/choir choices, legacy choices, and validation; no database or mail used.\n";
     }
 } finally {

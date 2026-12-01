@@ -1,6 +1,7 @@
 <?php
 //Connection statement
 require_once('../connections/inschrijf_oud.php');
+require_once dirname(__DIR__) . '/includes/telefoonnummers.php';
 
 // begin Recordset
 $query_Recordset1 = "SELECT * FROM inschrijvingen WHERE aanbet_bedrag IS NULL AND aangenomen = 1 ORDER BY achternaam ASC";
@@ -34,7 +35,6 @@ $totalRows_Recordset2 = $Recordset2->RecordCount();
       <td class="klein"><b>naam</b></td>
       <td class="klein"><b>taal</b></td>
       <td class="klein"><b>telefoon</b></td>
-      <td class="klein"><b>mobiel</b></td>
       <td class="klein"><b>email</b></td>
       <td class="klein"><b>korting</b></td>
       <td class="klein"><b>student</b></td>
@@ -60,8 +60,7 @@ $totalRows_Recordset2 = $Recordset2->RecordCount();
       <td class="klein"><?php echo $Recordset1->Fields('cursus2'); ?></td>
       <td class="klein"><?php echo $Recordset1->Fields('naam'); ?></td>
       <td class="klein"><?php echo $Recordset1->Fields('taal'); ?></td>
-      <td class="klein"><?php echo $Recordset1->Fields('telefoon'); ?></td>
-      <td class="klein"><?php echo $Recordset1->Fields('mobiel'); ?></td>
+      <td class="klein"><?php echo htmlspecialchars(telefoonSamenvoegen($Recordset1->Fields('telefoon'), $Recordset1->Fields('mobiel')), ENT_QUOTES, 'UTF-8'); ?></td>
       <td class="klein"><?php echo $Recordset1->Fields('email'); ?></td>
       <td class="klein"><?php echo $Recordset1->Fields('korting'); ?></td>
       <td class="klein"><?php echo $Recordset1->Fields('student'); ?></td>
@@ -93,7 +92,6 @@ $totalRows_Recordset2 = $Recordset2->RecordCount();
       <td class="klein"><b>naam</b></td>
       <td class="klein"><b>taal</b></td>
       <td class="klein"><b>telefoon</b></td>
-      <td class="klein"><b>mobiel</b></td>
       <td class="klein"><b>email</b></td>
       <td class="klein"><b>korting</b></td>
       <td class="klein"><b>student</b></td>
@@ -118,8 +116,7 @@ $totalRows_Recordset2 = $Recordset2->RecordCount();
       <td class="klein"><?php echo $Recordset2->Fields('cursus2'); ?></td>
       <td class="klein"><?php echo $Recordset2->Fields('naam'); ?></td>
       <td class="klein"><?php echo $Recordset2->Fields('taal'); ?></td>
-      <td class="klein"><?php echo $Recordset2->Fields('telefoon'); ?></td>
-      <td class="klein"><?php echo $Recordset2->Fields('mobiel'); ?></td>
+      <td class="klein"><?php echo htmlspecialchars(telefoonSamenvoegen($Recordset2->Fields('telefoon'), $Recordset2->Fields('mobiel')), ENT_QUOTES, 'UTF-8'); ?></td>
       <td class="klein"><?php echo $Recordset2->Fields('email'); ?></td>
       <td class="klein"><?php echo $Recordset2->Fields('korting'); ?></td>
       <td class="klein"><?php echo $Recordset2->Fields('student'); ?></td>

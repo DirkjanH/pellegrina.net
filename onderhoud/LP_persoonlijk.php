@@ -4,6 +4,7 @@
 error_reporting(E_ALL);
 
 require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/includes2027.php');
+require_once dirname(__DIR__) . '/includes/telefoonnummers.php';
 
 Kint::$enabled_mode = false;
 
@@ -37,6 +38,19 @@ if (isset($_SESSION['DlnmrId']) and ($_SESSION['DlnmrId'] != "") and isset($_POS
 
 // Update gegevens	
 if (isset($_SESSION['DlnmrId']) and ($_SESSION['DlnmrId'] != "") and isset($_POST["Wijzigdlnmr"]) and ($_POST['Wijzigdlnmr'] == "Wijzig dlnmr")) {
+	$_POST['telefoon'] = telefoonSamenvoegen($_POST['telefoon'] ?? '', $_POST['mobiel'] ?? '');
+	try {
+		$telefoonPast = telefoonPastInKolom($_POST['telefoon'], 'dlnmr');
+	} catch (RuntimeException $exception) {
+		error_log($exception->getMessage());
+		http_response_code(500);
+		exit('Het telefoonveld kon niet worden gecontroleerd. De gegevens zijn niet opgeslagen.');
+	} catch (InvalidArgumentException $exception) {
+		exit('Het telefoonveld bevat ongeldige tekst. De gegevens zijn niet opgeslagen.');
+	}
+	if (!$telefoonPast) {
+		exit('Het telefoonveld is te lang. De gegevens zijn niet opgeslagen.');
+	}
 	$updateSQL = sprintf(
 		"UPDATE dlnmr SET voornaam=%s, tussenvoegsels=%s, achternaam=%s, naam=%s, geboortedatum=%s, geslacht=%s, student=%s, oost=%s, taal=%s, telefoon=%s, mobiel=%s, email=%s, dieet=%s, eerste_inschrijving=%s, AdresId_FK=%s, `password`=%s WHERE DlnmrId=%s",
 		quote($_POST['voornaam']),
@@ -49,7 +63,7 @@ if (isset($_SESSION['DlnmrId']) and ($_SESSION['DlnmrId'] != "") and isset($_POS
 		isset($_POST['oost']) ? "1" : "0",
 		quote($_POST['taal']),
 		quote($_POST['telefoon']),
-		quote($_POST['mobiel']),
+		quote(''),
 		quote($_POST['email']),
 		quote($_POST['dieet']),
 		quote($_POST['eerste_inschrijving']),
@@ -81,23 +95,8 @@ $query_inschrijving = "SELECT * FROM dlnmr, adres WHERE DlnmrId = {$id} AND Adre
 $inschrijving = select_query($query_inschrijving, 1);
 // end Recordset
 
-if ((isset($_POST["bewerk"])) && ($_POST["bewerk"] == "bewerk")) {
-	if (isset($_POST['telefoon']) and $_POST['telefoon'] !== '') {
-		if (!stristr($_POST['telefoon'], "+")) $tel = '+31 (' . ltrim($_POST['telefoon'], '0');
-		else $tel = $_POST['telefoon'];
-		d($tel);
-		$tel = str_replace(array("-", ".", "/"), '', $tel);
-		d($tel);
-		if (!strpos($tel, ") ")) $tel = substr_replace($tel, ") ", strpos($tel, " ", 5), 1);
-	}
-	if (isset($_POST['mobiel']) and $_POST['mobiel'] !== '') {
-		if (!stristr($_POST['mobiel'], "+")) $mobiel = '+31' . ltrim($_POST['mobiel'], '0');
-		else $mobiel = $_POST['mobiel'];
-		d($mobiel);
-		$mobiel = str_replace(array("-", " ", ".", "/"), '', $mobiel);
-		d($mobiel);
-		$mobiel = chunk_split($mobiel, 3, ' ');
-	}
+if (isset($_POST['bewerk']) && $_POST['bewerk'] === 'bewerk') {
+	$tel = telefoonFormatteren(telefoonSamenvoegen($_POST['telefoon'] ?? '', $_POST['mobiel'] ?? ''));
 }
 d($inschrijving);
 ?>
@@ -250,21 +249,10 @@ d($inschrijving);
 							</tr>
 							<tr valign="baseline">
 								<td nowrap align="right">Telefoon:</td>
-								<td colspan="2"><input type="text"
-										name="telefoon" value="<?php if (empty($tel) or $tel == '') echo $inschrijving['telefoon'];
-																else echo $tel; ?>" size="45" />
+								<td colspan="2"><input type="text" name="telefoon"
+										value="<?php echo htmlspecialchars($tel ?? telefoonSamenvoegen($inschrijving['telefoon'] ?? '', $inschrijving['mobiel'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" size="45" />
 								</td>
-								<td rowspan="2" valign="middle"><input
-										name="bewerk" type="submit" id="bewerk"
-										value="bewerk" />
-								</td>
-							</tr>
-							<tr valign="baseline">
-								<td nowrap align="right">Mobiel:</td>
-								<td colspan="2"><input type="text" name="mobiel"
-										value="<?php if (empty($mobiel) or $mobiel == " ") echo $inschrijving['mobiel'];
-												else echo $mobiel; ?>" size="45" />
-								</td>
+								<td><input name="bewerk" type="submit" id="bewerk" value="bewerk" /></td>
 							</tr>
 							<tr valign="baseline">
 								<td nowrap align="right">Email:</td>

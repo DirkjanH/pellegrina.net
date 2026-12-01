@@ -4,6 +4,7 @@ require_once('../connections/inschrijf.php');
 
 //Aditional Functions
 require_once('../includes/functions.inc.php');
+require_once dirname(__DIR__) . '/includes/telefoonnummers.php';
 
 //Stel utf8 (uitgebreide character set) in:
 mysql_query("SET NAMES UTF8");
@@ -62,7 +63,6 @@ $totalRows_Docenten2 = $Docenten2->RecordCount();
       <td><div align="left"><i>Address:</i></div></td>
       <td><div align="left"><i>City:</i></div></td>
       <td><div align="left"><i>Telephone:</i></div></td>
-      <td><div align="left"><i>Mobile:</i></div></td>
       <td><div align="left"><i>E-mail:</i></div></td>
       <td><div align="left"><i>Instruments:</i></div></td>
       <td><div align="left"><i>Singing voice: </i></div></td>
@@ -76,8 +76,7 @@ if ($Cursus1->Fields('toehoorder')) $instr = "auditor"; else $instr = $Cursus1->
       <td class="klein"><div align="left"><?php echo $Cursus1->Fields('naam'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus1->Fields('adres'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus1->Fields('PC + plaats'); ?></div></td>
-      <td class="klein"><div align="left"><?php echo $Cursus1->Fields('telefoon'); ?></div></td>
-      <td class="klein"><div align="left"><?php echo $Cursus1->Fields('mobiel'); ?></div></td>
+      <td class="klein"><div align="left"><?php echo htmlspecialchars(telefoonSamenvoegen($Cursus1->Fields('telefoon'), $Cursus1->Fields('mobiel')), ENT_QUOTES, 'UTF-8'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus1->Fields('email'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $instr; ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus1->Fields('zangstem'); ?></div></td>
@@ -98,7 +97,6 @@ if ($Cursus1->Fields('toehoorder')) $instr = "auditor"; else $instr = $Cursus1->
       <td><div align="left"><i>City:</i></div></td>
       <td><div align="left"><i>Country:</i></div></td>
       <td><div align="left"><i>Telephone:</i></div></td>
-      <td><div align="left"><i>Mobile:</i></div></td>
       <td><div align="left"><i>Email:</i></div></td>
       <td><div align="left"><i>Subject:</i></div></td>
    </tr>
@@ -111,8 +109,7 @@ if ($Cursus1->Fields('toehoorder')) $instr = "auditor"; else $instr = $Cursus1->
          <td class="klein"><div align="left"><?php echo $Docenten1->Fields('PC'); ?></div></td>
          <td class="klein"><div align="left"><?php echo $Docenten1->Fields('plaats'); ?></div></td>
          <td class="klein"><div align="left"><?php echo $Docenten1->Fields('land'); ?></div></td>
-         <td class="klein"><div align="left"><?php echo $Docenten1->Fields('telefoon'); ?></div></td>
-         <td class="klein"><div align="left"><?php echo $Docenten1->Fields('mobiel'); ?></div></td>
+         <td class="klein"><div align="left"><?php echo htmlspecialchars(telefoonSamenvoegen($Docenten1->Fields('telefoon'), $Docenten1->Fields('mobiel')), ENT_QUOTES, 'UTF-8'); ?></div></td>
          <td class="klein"><div align="left"><?php echo $Docenten1->Fields('email'); ?></div></td>
          <td class="klein"><div align="left"><?php echo $Docenten1->Fields('vak'); ?></div></td>
       </tr>
@@ -132,7 +129,6 @@ if ($Cursus1->Fields('toehoorder')) $instr = "auditor"; else $instr = $Cursus1->
       <td><div align="left"><i>City:</i></div></td>
       <td><div align="left"><i>Country:</i></div></td>
       <td><div align="left"><i>Telephone:</i></div></td>
-      <td><div align="left"><i>Mobile:</i></div></td>
       <td><div align="left"><i>E-mail:</i></div></td>
       <td><div align="left"><i>Instruments:</i></div></td>
       <td><div align="left"><i>Transport:</i></div></td>
@@ -147,8 +143,7 @@ if ($Cursus2->Fields('toehoorder')) $instr = "auditor"; else $instr = $Cursus2->
       <td class="klein"><div align="left"><?php echo $Cursus2->Fields('Postcode'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus2->Fields('Plaats'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus2->Fields('land'); ?></div></td>
-      <td class="klein"><div align="left"><?php echo $Cursus2->Fields('telefoon'); ?></div></td>
-      <td class="klein"><div align="left"><?php echo $Cursus2->Fields('mobiel'); ?></div></td>
+      <td class="klein"><div align="left"><?php echo htmlspecialchars(telefoonSamenvoegen($Cursus2->Fields('telefoon'), $Cursus2->Fields('mobiel')), ENT_QUOTES, 'UTF-8'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus2->Fields('email'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $instr; ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus2->Fields('vervoer'); ?></div></td>
@@ -168,7 +163,6 @@ if ($Cursus2->Fields('toehoorder')) $instr = "auditor"; else $instr = $Cursus2->
       <td><div align="left"><i>City:</i></div></td>
       <td><div align="left"><i>Country:</i></div></td>
       <td><div align="left"><i>Telephone:</i></div></td>
-      <td><div align="left"><i>Mobile:</i></div></td>
       <td><div align="left"><i>Email:</i></div></td>
       <td><div align="left"><i>Subject:</i></div></td>
    </tr>
@@ -181,8 +175,7 @@ if ($Cursus2->Fields('toehoorder')) $instr = "auditor"; else $instr = $Cursus2->
       <td class="klein"><div align="left"><?php echo $Docenten2->Fields('PC'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Docenten2->Fields('plaats'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Docenten2->Fields('land'); ?></div></td>
-      <td class="klein"><div align="left"><?php echo $Docenten2->Fields('telefoon'); ?></div></td>
-      <td class="klein"><div align="left"><?php echo $Docenten2->Fields('mobiel'); ?></div></td>
+      <td class="klein"><div align="left"><?php echo htmlspecialchars(telefoonSamenvoegen($Docenten2->Fields('telefoon'), $Docenten2->Fields('mobiel')), ENT_QUOTES, 'UTF-8'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Docenten2->Fields('email'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Docenten2->Fields('vak'); ?></div></td>
    </tr>
