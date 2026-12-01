@@ -297,12 +297,12 @@ if ((isset($_POST["MM_insert"])) && ($_POST["MM_insert"] == "aanmelding")) {
 
 		if (isset($dlnmr) and $dlnmr != "")
 			$dlnmrSQL = sprintf("UPDATE dlnmr SET voornaam=%s, tussenvoegsels=%s, achternaam=%s,
-					naam=%s, geboortedatum=%s, geslacht=%s, taal=%s, telefoon=%s, mobiel=%s, email=%s, dieet=%s, 
+					naam=%s, geboortedatum=%s, geslacht=%s, taal=%s, telefoon=%s, email=%s, dieet=%s,
 					publiciteit=%s, naam_aanbrenger=%s, publiciteit_tx=%s, oost=%s, student=%s, 
 					AdresId_FK=%s WHERE DlnmrId=%s", quote($_POST['voornaam']), quote($_POST['tussenvoegsels']), quote($_POST['achternaam']), quote($naam), quote(
 				$geboortedatum,
 				"date"
-			), quote($_POST['geslacht']), quote($_POST['taal']), quote($_POST['telefoon']), quote($_POST['mobiel']), quote($_POST['email']), quote($_POST['dieet']), quote($_POST['publiciteit']), quote($_POST['naam_aanbrenger']), quote($_POST['publiciteit_tx']), quote(isset($_POST['oost']) ? "true" : "", "defined", "'1'", "'0'"), quote(isset($_POST['student']) ? "true" : "", "defined", "1", "0"), quote($_POST['AdresId_FK']), quote($dlnmr));
+			), quote($_POST['geslacht']), quote($_POST['taal']), quote($_POST['telefoon']), quote($_POST['email']), quote($_POST['dieet']), quote($_POST['publiciteit']), quote($_POST['naam_aanbrenger']), quote($_POST['publiciteit_tx']), quote(isset($_POST['oost']) ? "true" : "", "defined", "'1'", "'0'"), quote(isset($_POST['student']) ? "true" : "", "defined", "1", "0"), quote($_POST['AdresId_FK']), quote($dlnmr));
 
 		else {
 			$password = generatePassword(4, true, false, true, false);
@@ -324,7 +324,7 @@ if ((isset($_POST["MM_insert"])) && ($_POST["MM_insert"] == "aanmelding")) {
 				quote($_POST['geslacht']),
 				quote($_POST['taal']),
 				quote($_POST['telefoon']),
-				quote($_POST['mobiel']),
+				quote(''),
 				quote($_POST['email']),
 				quote($_POST['dieet']),
 				quote($_POST['publiciteit']),
@@ -466,7 +466,7 @@ if ((isset($_POST["MM_insert"])) && ($_POST["MM_insert"] == "aanmelding")) {
 			if (isset($_POST['land']) and ($_POST['land'] != "")) $message .= ", {$_POST['land']}<br>";
 			$message .= "<br>\n";
 			$message .= "Tel. {$_POST['telefoon']}";
-			if ($_POST['mobiel'] != '') $message .= " | mobiel {$_POST['mobiel']}<br>";
+			$message .= "<br>";
 			$message .= "</p>\n\n";
 
 			if (isset($_POST['instrumentalist']) and $_POST['instrumentalist'] != "") {

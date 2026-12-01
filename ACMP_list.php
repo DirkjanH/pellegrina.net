@@ -41,7 +41,7 @@ if (isset($_GET['sorteer']) and $_GET['sorteer'] != "")
 }
 
  // begin Recordset
-$cursistenSQL = "SELECT d.naam, d.achternaam, CONCAT(a.adres, \", \", a.postcode, \" \", a.plaats, \", \", a.land) as \"adres\", d.telefoon, 		d.mobiel, d.email, i.instr, i.instrumenten, i.toehoorder, i.zangstem, i.vervoer, i.aangenomen, i.ACMP, i.CursusId_FK AS CursusId FROM dlnmr d, adres a, inschrijving i WHERE i.ACMP = 1 AND d.adresid_FK = a.adresid AND d.dlnmrid = i.dlnmrid_fk AND i.CursusId_FK BETWEEN {$eerstecursus} AND {$laatstecursus} AND NOT (afgewezen <=> 1) {$ook_niet_aangenomen} {$ook_gepostuleerd} ORDER BY {$sorteer} ASC";
+$cursistenSQL = "SELECT d.naam, d.achternaam, CONCAT(a.adres, \", \", a.postcode, \" \", a.plaats, \", \", a.land) as \"adres\", d.telefoon, d.email, i.instr, i.instrumenten, i.toehoorder, i.zangstem, i.vervoer, i.aangenomen, i.ACMP, i.CursusId_FK AS CursusId FROM dlnmr d, adres a, inschrijving i WHERE i.ACMP = 1 AND d.adresid_FK = a.adresid AND d.dlnmrid = i.dlnmrid_fk AND i.CursusId_FK BETWEEN {$eerstecursus} AND {$laatstecursus} AND NOT (afgewezen <=> 1) {$ook_niet_aangenomen} {$ook_gepostuleerd} ORDER BY {$sorteer} ASC";
 
 //echo($cursistenSQL);
 $Cursussen = select_query($cursistenSQL);
@@ -78,7 +78,6 @@ foreach ($instrumenten as $record) $instrumententabel[$record['id']] = $record['
             <th>Name:</th>
             <th width="30%">Address:</th>
             <th>Telephone:</th>
-            <th>Mobile:</th>
             <th>E-mail:</th>
             <th>Course:</th>
             <th>Instruments:</th>
@@ -103,7 +102,6 @@ foreach ($instrumenten as $record) $instrumententabel[$record['id']] = $record['
             <td class="klein"><?php echo $cursus['naam']; ?>&nbsp;</td>
             <td class="klein"><?php echo $cursus['adres']; ?>&nbsp;</td>
             <td class="klein"><?php echo $cursus['telefoon']; ?>&nbsp;</td>
-            <td class="klein"><?php echo $cursus['mobiel']; ?>&nbsp;</td>
             <td class="klein"><?php echo $cursus['email']; ?>&nbsp;</td>
             <td class="klein"><?php echo $cursus['CursusId']; ?>&nbsp;</td>
             <td class="klein"><?php if (isset($instr)) echo $instr; ?>&nbsp;</td>

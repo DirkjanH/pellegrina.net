@@ -214,7 +214,7 @@ namespace {
 			'English failed page then webhook' => ['language' => 'en', 'status' => 'failed', 'endpoints' => ['dank-EN', 'current'], 'mails' => 1, 'database' => true],
 		];
 		foreach (['NL', 'EN'] as $language) {
-			$cases["{$language} combined phone numbers"] = [
+			$cases["{$language} telephone without mobile"] = [
 				'status' => 'transfer', 'mails' => 1, 'endpoint' => 'dank-' . $language,
 				'phones' => ['telefoon' => '030123', 'mobiel' => '06123'],
 			];
@@ -297,8 +297,8 @@ namespace {
 					$is_final = in_array($status, ['paid', 'failed', 'expired', 'canceled', 'transfer'], true);
 					$thank_you = str_contains($output, $endpoint === 'dank-EN' ? 'Thank you for registering' : 'Bedankt voor je inschrijving');
 					if ($thank_you !== $is_final) throw new \RuntimeException($name . ': incorrect thank-you page for ' . $status);
-					if (isset($case['phones']) && !str_contains($output, '<li>Tel. 030123 / 06123</li>')) {
-						throw new \RuntimeException($name . ': both telephone numbers must appear together on the page');
+					if (isset($case['phones']) && (!str_contains($output, '<li>Tel. 030123</li>') || str_contains($output, '06123'))) {
+						throw new \RuntimeException($name . ': only the telephone number must appear on the page');
 					}
 					if ($is_final && $endpoint === 'dank-NL'
 						&& (!str_contains($output, 'Als je je persoonlijke inlogcode') || !str_contains($output, 'met je persoonlijke gegevens.'))) {
@@ -328,8 +328,8 @@ namespace {
 			if ($mail_count !== $case['mails']) throw new \RuntimeException($name . ': unexpected mail count ' . $mail_count);
 			if ($mail_count) {
 				$mail = json_decode(file($root . '/mails')[0], true, 512, JSON_THROW_ON_ERROR);
-				if (isset($case['phones']) && !str_contains($mail['body'], '<li>Tel. 030123 / 06123</li>')) {
-					throw new \RuntimeException($name . ': both telephone numbers must appear together in the mail');
+				if (isset($case['phones']) && (!str_contains($mail['body'], '<li>Tel. 030123</li>') || str_contains($mail['body'], '06123'))) {
+					throw new \RuntimeException($name . ': only the telephone number must appear in the mail');
 				}
 				if (isset($case['discounts'])) {
 					foreach ($messages as $key => $message) {

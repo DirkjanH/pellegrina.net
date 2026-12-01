@@ -1,6 +1,5 @@
 <?php //Connection statement
 require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/includes2027.php');
-require_once dirname(__DIR__) . '/includes/telefoonnummers.php';
 $CursusId = $eerstecursus;
 if (isset($_GET['cursus']) and $_GET['cursus'] != "")
 	$CursusId = $_GET['cursus'] + $cursus_offset; // cursusnummer
@@ -41,7 +40,7 @@ echo '</pre>';
 mysql_query("SET NAMES UTF8");
 
 // begin Recordset
-$query_Cursus = "SELECT d.naam, CONCAT(a.adres, \", \", a.postcode, \" \", a.plaats, \", \", a.land) as \"adres\", d.telefoon, 		d.mobiel, d.email, i.instr, i.instrumenten, i.toehoorder, i.zangstem, i.vervoer, i.aangenomen FROM dlnmr d, adres a, inschrijving i WHERE i.CursusId_FK = {$CursusId} AND d.adresid_FK = a.adresid AND d.dlnmrid = i.dlnmrid_fk 
+$query_Cursus = "SELECT d.naam, CONCAT(a.adres, \", \", a.postcode, \" \", a.plaats, \", \", a.land) as \"adres\", d.telefoon, d.email, i.instr, i.instrumenten, i.toehoorder, i.zangstem, i.vervoer, i.aangenomen FROM dlnmr d, adres a, inschrijving i WHERE i.CursusId_FK = {$CursusId} AND d.adresid_FK = a.adresid AND d.dlnmrid = i.dlnmrid_fk
 AND NOT (afgewezen <=> 1) {$ook_niet_aangenomen} {$ook_gepostuleerd} ORDER BY {$sorteer} ASC";
 
 /* echo '<pre>';
@@ -129,7 +128,7 @@ echo '</pre>';
 										<td class="klein"><?php echo $Cursus->Fields('naam'); ?>&nbsp;</td>
 										<td class="klein"><?php echo $instr; ?>&nbsp;</td>
 										<td class="klein"><?php echo $zangstem; ?>&nbsp;</td>
-										<td class="klein"><?php echo htmlspecialchars(telefoonSamenvoegen($Cursus->Fields('telefoon'), $Cursus->Fields('mobiel')), ENT_QUOTES, 'UTF-8'); ?>&nbsp;</td>
+										<td class="klein"><?php echo htmlspecialchars($Cursus->Fields('telefoon') ?? '', ENT_QUOTES, 'UTF-8'); ?>&nbsp;</td>
 									</tr>
 								<?php
 									$Cursus->MoveNext();

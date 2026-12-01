@@ -1,6 +1,5 @@
 <?php //Connection statement
 require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/includes2027.php');
-require_once dirname(__DIR__) . '/includes/telefoonnummers.php';
 // begin Recordset
 $query_lijst = "SELECT * FROM inschrijving, dlnmr, adres WHERE dlnmrid = dlnmrid_fk AND adresid_fk = adresid 
 and cursusid_fk > {$cursus_offset} and NOT (afgewezen <=> 1) and NOT (toehoorder <=> 1) ORDER BY achternaam ASC";
@@ -112,7 +111,7 @@ while (!$instrumenten->EOF) {
         <td><?php echo $lijst->Fields('geboortedatum'); ?></td>
         <td><?php echo $lijst->Fields('geslacht'); ?></td>
         <td><?php echo $lijst->Fields('taal'); ?></td>
-        <td><?php echo htmlspecialchars(telefoonSamenvoegen($lijst->Fields('telefoon'), $lijst->Fields('mobiel')), ENT_QUOTES, 'UTF-8'); ?></td>
+        <td><?php echo htmlspecialchars($lijst->Fields('telefoon') ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
         <td><?php echo $lijst->Fields('email'); ?></td>
         <td><?php echo $lijst->Fields('dieet'); ?></td>
         <td><?php echo $lijst->Fields('student'); ?></td>

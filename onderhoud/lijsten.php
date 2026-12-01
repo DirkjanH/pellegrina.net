@@ -10,13 +10,13 @@ require_once dirname(__DIR__) . '/includes/telefoonnummers.php';
 mysql_query("SET NAMES UTF8");
 
 // begin Recordset
-$query_Cursus1 = "SELECT `d`.`naam`, `a`.`adres`, CONCAT(`a`.`postcode`, \" \", `a`.`plaats`, IF(`a`.`land` IS NOT NULL AND `a`.`land` NOT IN (\"Netherlands\", \"Nederland\") , CONCAT(\", \", `a`.`land`), \"\")) as \"PC + plaats\", d.telefoon, d.mobiel, d.email, `i`.`instrumenten`, `i`.`zangstem`, `i`.`vervoer` FROM dlnmr d, adres a, inschrijving i, cursus c WHERE (c.Cursusnr = \"0601\" AND d.adresid_FK = a.adresid AND d.inschrid = i.dlnmrid_fk AND i.cursusid_fk = c.cursusid) AND aangenomen = 1 ORDER BY `d`.`achternaam` ASC";
+$query_Cursus1 = "SELECT `d`.`naam`, `a`.`adres`, CONCAT(`a`.`postcode`, \" \", `a`.`plaats`, IF(`a`.`land` IS NOT NULL AND `a`.`land` NOT IN (\"Netherlands\", \"Nederland\") , CONCAT(\", \", `a`.`land`), \"\")) as \"PC + plaats\", d.telefoon, d.email, `i`.`instrumenten`, `i`.`zangstem`, `i`.`vervoer` FROM dlnmr d, adres a, inschrijving i, cursus c WHERE (c.Cursusnr = \"0601\" AND d.adresid_FK = a.adresid AND d.inschrid = i.dlnmrid_fk AND i.cursusid_fk = c.cursusid) AND aangenomen = 1 ORDER BY `d`.`achternaam` ASC";
 $Cursus1 = $t_inschrijf->SelectLimit($query_Cursus1) or die($t_inschrijf->ErrorMsg());
 $totalRows_Cursus1 = $Cursus1->RecordCount();
 // end Recordset
 
 // begin Recordset
-$query_Cursus2 = "SELECT `d`.`naam`, `a`.`adres`, `a`.`Postcode`, `a`.`Plaats`, `a`.`land`, d.telefoon, d.mobiel, d.email, `i`.`instrumenten`, `i`.`vervoer` FROM dlnmr d, adres a, inschrijving i, cursus c WHERE (c.Cursusnr = \"0602\" AND d.adresid_FK = a.adresid AND d.inschrid = i.dlnmrid_fk AND i.cursusid_fk = c.cursusid) AND aangenomen = 1 ORDER BY `d`.`achternaam` ASC";
+$query_Cursus2 = "SELECT `d`.`naam`, `a`.`adres`, `a`.`Postcode`, `a`.`Plaats`, `a`.`land`, d.telefoon, d.email, `i`.`instrumenten`, `i`.`vervoer` FROM dlnmr d, adres a, inschrijving i, cursus c WHERE (c.Cursusnr = \"0602\" AND d.adresid_FK = a.adresid AND d.inschrid = i.dlnmrid_fk AND i.cursusid_fk = c.cursusid) AND aangenomen = 1 ORDER BY `d`.`achternaam` ASC";
 $Cursus2 = $t_inschrijf->SelectLimit($query_Cursus2) or die($t_inschrijf->ErrorMsg());
 $totalRows_Cursus2 = $Cursus2->RecordCount();
 // end Recordset
@@ -76,7 +76,7 @@ if ($Cursus1->Fields('toehoorder')) $instr = "auditor"; else $instr = $Cursus1->
       <td class="klein"><div align="left"><?php echo $Cursus1->Fields('naam'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus1->Fields('adres'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus1->Fields('PC + plaats'); ?></div></td>
-      <td class="klein"><div align="left"><?php echo htmlspecialchars(telefoonSamenvoegen($Cursus1->Fields('telefoon'), $Cursus1->Fields('mobiel')), ENT_QUOTES, 'UTF-8'); ?></div></td>
+      <td class="klein"><div align="left"><?php echo htmlspecialchars($Cursus1->Fields('telefoon') ?? '', ENT_QUOTES, 'UTF-8'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus1->Fields('email'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $instr; ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus1->Fields('zangstem'); ?></div></td>
@@ -143,7 +143,7 @@ if ($Cursus2->Fields('toehoorder')) $instr = "auditor"; else $instr = $Cursus2->
       <td class="klein"><div align="left"><?php echo $Cursus2->Fields('Postcode'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus2->Fields('Plaats'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus2->Fields('land'); ?></div></td>
-      <td class="klein"><div align="left"><?php echo htmlspecialchars(telefoonSamenvoegen($Cursus2->Fields('telefoon'), $Cursus2->Fields('mobiel')), ENT_QUOTES, 'UTF-8'); ?></div></td>
+      <td class="klein"><div align="left"><?php echo htmlspecialchars($Cursus2->Fields('telefoon') ?? '', ENT_QUOTES, 'UTF-8'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus2->Fields('email'); ?></div></td>
       <td class="klein"><div align="left"><?php echo $instr; ?></div></td>
       <td class="klein"><div align="left"><?php echo $Cursus2->Fields('vervoer'); ?></div></td>

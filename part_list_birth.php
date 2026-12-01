@@ -52,7 +52,7 @@ if (isset($_GET['sorteer']) and $_GET['sorteer'] != "")
 d($sorteer, $ook_gepostuleerd, $ook_niet_aangenomen, $ook_gecanceld);
 
  // begin Recordset
-$deelnemers_query = "SELECT d.naam, d.achternaam, CONCAT(a.adres, \", \", a.postcode, \" \", a.plaats, \", \", a.land) as \"adres\", d.geboortedatum, d.telefoon, d.mobiel, d.email, i.instr, i.instrumenten, i.toehoorder, i.zangstem, i.vervoer, i.aangenomen, i.afgewezen FROM dlnmr d, adres a, inschrijving i WHERE i.CursusId_FK = {$CursusId} AND d.adresid_FK = a.adresid AND d.dlnmrid = i.dlnmrid_fk  {$ook_niet_aangenomen} {$ook_gepostuleerd} {$ook_gecanceld} ORDER BY {$sorteer} ASC";
+$deelnemers_query = "SELECT d.naam, d.achternaam, CONCAT(a.adres, \", \", a.postcode, \" \", a.plaats, \", \", a.land) as \"adres\", d.geboortedatum, d.telefoon, d.email, i.instr, i.instrumenten, i.toehoorder, i.zangstem, i.vervoer, i.aangenomen, i.afgewezen FROM dlnmr d, adres a, inschrijving i WHERE i.CursusId_FK = {$CursusId} AND d.adresid_FK = a.adresid AND d.dlnmrid = i.dlnmrid_fk  {$ook_niet_aangenomen} {$ook_gepostuleerd} {$ook_gecanceld} ORDER BY {$sorteer} ASC";
 $Cursussen = select_query($deelnemers_query);
 $aantal_deelnemers= count($Cursussen);
 
@@ -99,7 +99,6 @@ foreach ($instrumenten as $record) $instrumententabel[$record['id']] = $record['
             <th width="20%">Date of Birth - Datum nárození</th>
             <th width="30%"><input type="submit" name="sorteer" value="Address:" accesskey="A"></th>
             <th>Telephone:</th>
-            <th>Mobile:</th>
             <th>E-mail:</th>
           </tr>
           <?php
@@ -123,7 +122,6 @@ foreach ($instrumenten as $record) $instrumententabel[$record['id']] = $record['
             <td class="klein"><?php echo $cursus['geboortedatum']; ?>&nbsp;</td>
             <td class="klein"><?php echo $cursus['adres']; ?>&nbsp;</td>
             <td class="klein"><?php echo $cursus['telefoon']; ?>&nbsp;</td>
-            <td class="klein"><?php echo $cursus['mobiel']; ?>&nbsp;</td>
             <td class="klein"><?php echo $cursus['email']; ?>&nbsp;</td>
           </tr>
           <?php

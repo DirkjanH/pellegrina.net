@@ -62,7 +62,6 @@ if (isset($_GET['Zoek']) and $_GET['pw'] != '' and empty($_POST)) {
 
 if (isset($oude_gegevens) and is_array($oude_gegevens)) {
 	$_POST = $oude_gegevens;
-	$_POST['telefoon'] = telefoonSamenvoegen($_POST['telefoon'] ?? '', $_POST['mobiel'] ?? '');
 	if ($_POST['instr'] != "")
 		$instr = $_POST['instr'];
 	else {
@@ -87,7 +86,7 @@ $_POST['zangstem'] = implode(', ', $stemsoorten);
 d($instrumentcodetabel, $_POST);
 
 if ((isset($_POST['submit'])) && ($_POST['submit'] == 'verzenden')) {
-	$_POST['telefoon'] = telefoonSamenvoegen($_POST['telefoon'] ?? '', $_POST['mobiel'] ?? '');
+	$_POST['telefoon'] = $_POST['telefoon'] ?? '';
 	// corrigeer
 	if (empty($_POST['land'])) $_POST['land'] = "Netherlands";
 	if (isset($_POST['voornaam'])) $_POST['voornaam'] = stripslashes(rtrim(ucfirst($_POST['voornaam'])));
@@ -183,10 +182,9 @@ if ((isset($_POST['submit'])) && ($_POST['submit'] == 'verzenden')) {
 	} else $_POST['email'] = strtolower($_POST['email']);
 
 	if (empty($_POST['DlnmrId']) && !empty($_POST['voornaam']) && !empty($_POST['achternaam']) && !empty($_POST['email'])) {
-		$bestaand = select_query(sprintf("SELECT DlnmrId, telefoon, mobiel FROM dlnmr WHERE naam=%s AND email=%s", quote($naam), quote($_POST['email'])), 1);
+		$bestaand = select_query(sprintf("SELECT DlnmrId FROM dlnmr WHERE naam=%s AND email=%s", quote($naam), quote($_POST['email'])), 1);
 		if (is_array($bestaand) && isset($bestaand['DlnmrId'])) {
 			$bestaandDlnmrId = $bestaand['DlnmrId'];
-			$_POST['telefoon'] = telefoonSamenvoegen($_POST['telefoon'], telefoonSamenvoegen($bestaand['telefoon'], $bestaand['mobiel']));
 		}
 	}
 	try {
@@ -300,12 +298,12 @@ FOUT;
 		if (isset($dlnmr) and $dlnmr != "") {
 			d($_POST['AdresId_FK']);
 			$dlnmrSQL = sprintf("UPDATE dlnmr SET voornaam=%s, tussenvoegsels=%s, achternaam=%s,
-					naam=%s, geboortedatum=%s, geslacht=%s, taal=%s, telefoon=%s, mobiel=%s, email=%s, dieet=%s, 
+					naam=%s, geboortedatum=%s, geslacht=%s, taal=%s, telefoon=%s, email=%s, dieet=%s,
 					publiciteit=%s, naam_aanbrenger=%s, publiciteit_tx=%s, oost=%s, student=%s, 
 					AdresId_FK=%s WHERE DlnmrId=%s", quote($_POST['voornaam']), quote($_POST['tussenvoegsels']), quote($_POST['achternaam']), quote($naam), quote(
 				$geboortedatum,
 				"date"
-			), quote($_POST['geslacht']), quote($_POST['taal']), quote($_POST['telefoon']), quote(''), quote($_POST['email']), quote($_POST['dieet']), quote($_POST['publiciteit']), quote($_POST['naam_aanbrenger']), quote($_POST['publiciteit_tx']), isset($_POST['oost']) ? 1 : 0, isset($_POST['student']) ? 1 : 0, quote($_POST['AdresId_FK']), quote($dlnmr));
+			), quote($_POST['geslacht']), quote($_POST['taal']), quote($_POST['telefoon']), quote($_POST['email']), quote($_POST['dieet']), quote($_POST['publiciteit']), quote($_POST['naam_aanbrenger']), quote($_POST['publiciteit_tx']), isset($_POST['oost']) ? 1 : 0, isset($_POST['student']) ? 1 : 0, quote($_POST['AdresId_FK']), quote($dlnmr));
 		} else {
 			$password = generatePassword(4, true, false, true, false);
 			d($_POST['AdresId_FK']);

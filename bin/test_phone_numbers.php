@@ -10,8 +10,17 @@ function GetSQLValueString($value, $type) { return quote($value); }
 function euro($value) { return $value; }
 function euro_en($value) { return $value; }
 function select_query($query, $index = 2) {
-    global $phoneMax, $lijstFixture;
+    global $phoneMax, $lijstFixture, $busFixture;
     if (str_starts_with($query, 'SELECT CHARACTER_MAXIMUM_LENGTH')) return $phoneMax;
+    if (!empty($busFixture)) {
+        if (str_contains($query, 'd.mobiel')) throw new RuntimeException('Bus list must not query mobile numbers.');
+        if (str_starts_with($query, 'SELECT cursusid')) return [['cursusid' => 1, 'cursusnaam_en' => 'Test', 'plaats' => 'Test']];
+        if (str_starts_with($query, 'SELECT d.naam')) return [
+            ['naam' => 'Passenger', 'telefoon' => '<030>', 'mobiel' => '06123',
+                'busheen' => 1, 'busterug' => 0, 'bus_bijzonderheden' => ''],
+        ];
+        if (str_starts_with($query, 'SELECT count(*)')) return 1;
+    }
     if (!empty($lijstFixture)) {
         if (str_contains($query, 'mobiel')) throw new RuntimeException('Participant list must not query mobile numbers.');
         if (str_starts_with($query, 'SELECT d.naam')) return [
@@ -96,9 +105,11 @@ mkdir($root . DIRECTORY_SEPARATOR . 'vendor');
 $includesStub = $root . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'includes2027.php';
 $autoloadStub = $root . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
 $metatagsStub = $root . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'metatags+javascript.EN.php';
+$oldIncludesStub = $root . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'includes2022.php';
 file_put_contents($includesStub, '<?php');
 file_put_contents($autoloadStub, '<?php');
 file_put_contents($metatagsStub, '<?php');
+file_put_contents($oldIncludesStub, '<?php');
 try {
     $_SERVER['DOCUMENT_ROOT'] = $root;
     $_SERVER['REQUEST_URI'] = '/test';
@@ -114,7 +125,8 @@ try {
         require dirname(__DIR__) . '/onderhoud/LP_persoonlijk.php';
         throw new RuntimeException('Participant update was not executed.');
     } catch (PhoneWrite $exception) {
-        checkPhone(str_contains($exception->getMessage(), "telefoon='030 / 06', mobiel=''"), 'Participant numbers must be saved together.');
+        checkPhone(str_contains($exception->getMessage(), "telefoon='030 / 06', email=")
+            && !str_contains($exception->getMessage(), 'mobiel='), 'Participant updates must leave the mobile column unchanged.');
     }
 
     $_POST = array_fill_keys(['code', 'naam', 'achternaam', 'adres', 'PC', 'plaats', 'land',
@@ -151,10 +163,22 @@ try {
     checkPhone(trim(str_replace("\xC2\xA0", '', $xpath->query('(//table)[2]//tr[2]/td[3]')->item(0)->textContent)) === '020',
         'Tutor telephone must be shown without the mobile number.');
     checkPhone(!str_contains($html, '<030>'), 'Telephone values must be HTML-escaped.');
+
+    $lijstFixture = false;
+    $busFixture = true;
+    foreach (['bus.php', 'bus_bech.php'] as $page) {
+        ob_start();
+        require dirname(__DIR__) . '/' . $page;
+        $html = ob_get_clean();
+        checkPhone(str_contains($html, '<th>Telephone:</th>') && str_contains($html, '&lt;030&gt;')
+            && !str_contains($html, '06123') && !str_contains($html, '<th>Mobile:</th>'),
+            "{$page}: the bus list must use only the escaped telephone number.");
+    }
 } finally {
     unlink($includesStub);
     unlink($autoloadStub);
     unlink($metatagsStub);
+    unlink($oldIncludesStub);
     rmdir($root . DIRECTORY_SEPARATOR . 'includes');
     rmdir($root . DIRECTORY_SEPARATOR . 'vendor');
     rmdir($root);

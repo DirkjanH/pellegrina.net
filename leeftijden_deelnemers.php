@@ -41,7 +41,7 @@ echo '</pre>';
 mysql_query("SET NAMES UTF8");
 
 // begin Recordset
-$query_Cursus = "SELECT d.naam, (YEAR(CURDATE())-YEAR(geboortedatum)) - (RIGHT(CURDATE(),5)<RIGHT(geboortedatum,5)) AS leeftijd,  CONCAT(a.adres, \", \", a.postcode, \" \", a.plaats, \", \", a.land) as \"adres\", d.telefoon, 		d.mobiel, d.email, i.instr, i.instrumenten, i.toehoorder, i.zangstem, i.vervoer, i.aangenomen FROM dlnmr d, adres a, inschrijving i WHERE i.CursusId_FK = {$CursusId} AND d.adresid_FK = a.adresid AND d.dlnmrid = i.dlnmrid_fk 
+$query_Cursus = "SELECT d.naam, (YEAR(CURDATE())-YEAR(geboortedatum)) - (RIGHT(CURDATE(),5)<RIGHT(geboortedatum,5)) AS leeftijd,  CONCAT(a.adres, \", \", a.postcode, \" \", a.plaats, \", \", a.land) as \"adres\", d.telefoon, d.email, i.instr, i.instrumenten, i.toehoorder, i.zangstem, i.vervoer, i.aangenomen FROM dlnmr d, adres a, inschrijving i WHERE i.CursusId_FK = {$CursusId} AND d.adresid_FK = a.adresid AND d.dlnmrid = i.dlnmrid_fk
 AND NOT (afgewezen <=> 1) {$ook_niet_aangenomen} {$ook_gepostuleerd} ORDER BY {$sorteer} ASC";
 	
 /* echo '<pre>';

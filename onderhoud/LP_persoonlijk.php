@@ -38,7 +38,7 @@ if (isset($_SESSION['DlnmrId']) and ($_SESSION['DlnmrId'] != "") and isset($_POS
 
 // Update gegevens	
 if (isset($_SESSION['DlnmrId']) and ($_SESSION['DlnmrId'] != "") and isset($_POST["Wijzigdlnmr"]) and ($_POST['Wijzigdlnmr'] == "Wijzig dlnmr")) {
-	$_POST['telefoon'] = telefoonSamenvoegen($_POST['telefoon'] ?? '', $_POST['mobiel'] ?? '');
+	$_POST['telefoon'] = $_POST['telefoon'] ?? '';
 	try {
 		$telefoonPast = telefoonPastInKolom($_POST['telefoon'], 'dlnmr');
 	} catch (RuntimeException $exception) {
@@ -52,7 +52,7 @@ if (isset($_SESSION['DlnmrId']) and ($_SESSION['DlnmrId'] != "") and isset($_POS
 		exit('Het telefoonveld is te lang. De gegevens zijn niet opgeslagen.');
 	}
 	$updateSQL = sprintf(
-		"UPDATE dlnmr SET voornaam=%s, tussenvoegsels=%s, achternaam=%s, naam=%s, geboortedatum=%s, geslacht=%s, student=%s, oost=%s, taal=%s, telefoon=%s, mobiel=%s, email=%s, dieet=%s, eerste_inschrijving=%s, AdresId_FK=%s, `password`=%s WHERE DlnmrId=%s",
+		"UPDATE dlnmr SET voornaam=%s, tussenvoegsels=%s, achternaam=%s, naam=%s, geboortedatum=%s, geslacht=%s, student=%s, oost=%s, taal=%s, telefoon=%s, email=%s, dieet=%s, eerste_inschrijving=%s, AdresId_FK=%s, `password`=%s WHERE DlnmrId=%s",
 		quote($_POST['voornaam']),
 		quote($_POST['tussenvoegsels']),
 		quote($_POST['achternaam']),
@@ -63,7 +63,6 @@ if (isset($_SESSION['DlnmrId']) and ($_SESSION['DlnmrId'] != "") and isset($_POS
 		isset($_POST['oost']) ? "1" : "0",
 		quote($_POST['taal']),
 		quote($_POST['telefoon']),
-		quote(''),
 		quote($_POST['email']),
 		quote($_POST['dieet']),
 		quote($_POST['eerste_inschrijving']),
@@ -96,7 +95,7 @@ $inschrijving = select_query($query_inschrijving, 1);
 // end Recordset
 
 if (isset($_POST['bewerk']) && $_POST['bewerk'] === 'bewerk') {
-	$tel = telefoonFormatteren(telefoonSamenvoegen($_POST['telefoon'] ?? '', $_POST['mobiel'] ?? ''));
+	$tel = telefoonFormatteren($_POST['telefoon'] ?? '');
 }
 d($inschrijving);
 ?>
@@ -250,7 +249,7 @@ d($inschrijving);
 							<tr valign="baseline">
 								<td nowrap align="right">Telefoon:</td>
 								<td colspan="2"><input type="text" name="telefoon"
-										value="<?php echo htmlspecialchars($tel ?? telefoonSamenvoegen($inschrijving['telefoon'] ?? '', $inschrijving['mobiel'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" size="45" />
+										value="<?php echo htmlspecialchars($tel ?? ($inschrijving['telefoon'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" size="45" />
 								</td>
 								<td><input name="bewerk" type="submit" id="bewerk" value="bewerk" /></td>
 							</tr>

@@ -35,7 +35,7 @@ echo '</pre>';
 mysql_query("SET NAMES UTF8");
 
 // begin Recordset
-$query_Cursus = "SELECT d.naam, CONCAT(a.adres, \", \", a.postcode, \" \", a.plaats, \", \", a.land) as \"adres\", d.telefoon, 		d.mobiel, d.email, i.instr, i.instrumenten, i.toehoorder, i.zangstem, i.vervoer FROM dlnmr d, adres a, inschrijving i WHERE NOT (d.naam LIKE \"%XXX%\" OR d.naam LIKE \"%YYY%\" OR d.naam LIKE \"%ZZZ%\") AND i.CursusId_FK = {$CursusId} AND d.adresid_FK = a.adresid AND d.dlnmrid = i.dlnmrid_fk 
+$query_Cursus = "SELECT d.naam, CONCAT(a.adres, \", \", a.postcode, \" \", a.plaats, \", \", a.land) as \"adres\", d.telefoon, d.email, i.instr, i.instrumenten, i.toehoorder, i.zangstem, i.vervoer FROM dlnmr d, adres a, inschrijving i WHERE NOT (d.naam LIKE \"%XXX%\" OR d.naam LIKE \"%YYY%\" OR d.naam LIKE \"%ZZZ%\") AND i.CursusId_FK = {$CursusId} AND d.adresid_FK = a.adresid AND d.dlnmrid = i.dlnmrid_fk
 AND NOT (afgewezen <=> 1) {$ook_niet_aangenomen} ORDER BY {$sorteer} ASC";
 	
 	$Cursus = $inschrijf->SelectLimit($query_Cursus) or die($inschrijf->ErrorMsg());
@@ -90,7 +90,6 @@ echo '</pre>';
     <td><input type="submit" name="sorteer" value="Name:" accesskey="N"></td>
         <td><input type="submit" name="sorteer" value="Address:" accesskey="A"></td>
         <td><i>Telephone:</i></td>
-        <td><i>Mobile:</i></td>
         <td><i>E-mail:</i></td>
         <td><input type="submit" name="sorteer" value="Instruments:" accesskey="I"></td>
         <td><input type="submit" name="sorteer" value="Singing voice:" accesskey="V"></td>
@@ -109,7 +108,6 @@ echo '</pre>';
        <td class="klein"><?php echo $Cursus->Fields('naam'); ?>&nbsp;</td>
        <td class="klein"><?php echo $Cursus->Fields('adres'); ?>&nbsp;</td>
        <td class="klein"><?php echo $Cursus->Fields('telefoon'); ?>&nbsp;</td>
-       <td class="klein"><?php echo $Cursus->Fields('mobiel'); ?>&nbsp;</td>
        <td class="klein"><?php echo $Cursus->Fields('email'); ?>&nbsp;</td>
        <td class="klein"><?php echo $instr; ?>&nbsp;</td>
        <td class="klein"><?php echo $zangstem; ?>&nbsp;</td>

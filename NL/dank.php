@@ -4,7 +4,6 @@
 error_reporting(E_ALL);
 
 require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/includes2027.php');
-require_once dirname(__DIR__) . '/includes/telefoonnummers.php';
 require_once $_SERVER["DOCUMENT_ROOT"] . '/vendor/autoload.php';
 
 use Pelago\Emogrifier\CssInliner;
@@ -74,7 +73,7 @@ d($instrumenten, $instrumentenlijst, $deelnemer_query, $dlnmr, $cursus_query, $c
 // gegevens voor het mailtje:
 $to = stripslashes($dlnmr['email']);
 $subject = "Inschrijving voor La Pellegrina zomercursus '{$cursus['cursusnaam_nl']}'";
-$telefoon = telefoonSamenvoegen($dlnmr['telefoon'] ?? '', $dlnmr['mobiel'] ?? '');
+$telefoon = $dlnmr['telefoon'] ?? '';
 
 // maak de tekst van het emailbericht aan:
 $message =

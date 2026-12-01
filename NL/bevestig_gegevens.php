@@ -4,7 +4,6 @@
 error_reporting( E_ALL );
 
 require_once( $_SERVER[ 'DOCUMENT_ROOT' ] . '/includes/' );
-require_once dirname(__DIR__) . '/includes/telefoonnummers.php';
 require_once( $_SERVER[ "DOCUMENT_ROOT" ] . '/vendor/autoload.php' );
 
 Kint::$enabled_mode = false;
@@ -49,7 +48,7 @@ $id = encrypt_decrypt('decrypt', $_GET[ 'DlnmrId' ]);
 $gdpr = 1;
 
 if ( isset( $id )AND $id != ''){
-	$query = "SELECT voornaam, tussenvoegsels, achternaam, naam, gdpr, eerste_inschrijving AS `eerste inschrijving`, password, geboortedatum, geslacht, taal, telefoon, mobiel, email, dieet, publiciteit, naam_aanbrenger AS `naam aanbrenger`, adres, postcode, plaats, land FROM dlnmr, adres WHERE AdresId = AdresId_FK AND DlnmrId = {$id}";
+	$query = "SELECT voornaam, tussenvoegsels, achternaam, naam, gdpr, eerste_inschrijving AS `eerste inschrijving`, password, geboortedatum, geslacht, taal, telefoon, email, dieet, publiciteit, naam_aanbrenger AS `naam aanbrenger`, adres, postcode, plaats, land FROM dlnmr, adres WHERE AdresId = AdresId_FK AND DlnmrId = {$id}";
 	d( $query );
 	$dlnmr = select_query($query, 1); 
 	$ja = array('1', 'ja', 'yes');
@@ -69,7 +68,7 @@ if ( isset( $id )AND $id != ''){
 		d( $query );
 		exec_query( $query );
 		exec_query("INSERT INTO GDPR_log (timestamp, DlnmrId, Naam, GDPR) VALUES (NOW(), {$id}, '{$dlnmr['naam']}', 0)");
-		$query = "SELECT voornaam, tussenvoegsels, achternaam, naam, gdpr, eerste_inschrijving, password, geboortedatum, geslacht, taal, telefoon, mobiel, email, dieet, publiciteit, naam_aanbrenger, adres, postcode, plaats, land FROM dlnmr, adres WHERE AdresId = AdresId_FK AND DlnmrId = {$id}";
+		$query = "SELECT voornaam, tussenvoegsels, achternaam, naam, gdpr, eerste_inschrijving, password, geboortedatum, geslacht, taal, telefoon, email, dieet, publiciteit, naam_aanbrenger, adres, postcode, plaats, land FROM dlnmr, adres WHERE AdresId = AdresId_FK AND DlnmrId = {$id}";
 		d( $query );
 		$dlnmr = select_query($query, 1); 
 		redirect("afscheid_GDPR.php");
@@ -127,7 +126,7 @@ else exit('Deze deelnemer bestaat niet. Het programma wordt nu afgebroken.')
 		</tr>
 		<tr>
 			<td class="vraag">Telefoon:</td>
-			<td colspan="3"><?php echo htmlspecialchars(telefoonSamenvoegen($dlnmr['telefoon'], $dlnmr['mobiel']), ENT_QUOTES, 'UTF-8'); ?></td>
+			<td colspan="3"><?php echo htmlspecialchars($dlnmr['telefoon'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
 			<td class="vraag">E-mail:</td>
 			<td><?php echo($dlnmr['email']); ?></td>
 		</tr>

@@ -22,7 +22,7 @@ function select_query($query, $index = 2) {
     }
     if (str_starts_with($query, 'SELECT InschId')) return false;
     if (str_starts_with($query, 'SELECT CHARACTER_MAXIMUM_LENGTH')) return $phoneLimit;
-    if (str_starts_with($query, 'SELECT DlnmrId, telefoon, mobiel')) return $existingParticipant;
+    if (str_starts_with($query, 'SELECT DlnmrId FROM dlnmr')) return $existingParticipant;
     if (str_contains($query, 'WHERE d.password')) return $existingParticipant;
     throw new RuntimeException('Unexpected fixture query: ' . $query);
 }
@@ -116,9 +116,9 @@ $stub = $voiceRoot . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'm
 file_put_contents($stub, '<?php');
 try {
     foreach (['NL', 'EN'] as $language) {
-        checkVoices(loadOldPhone($language, '', '06123') === '06123', "{$language}: an old mobile-only number must be loaded.");
-        checkVoices(loadOldPhone($language, '030123', '06123') === '030123 / 06123', "{$language}: both old numbers must be loaded.");
-        checkVoices(loadOldPhone($language, '030123 / 06123', '06123') === '030123 / 06123', "{$language}: old numbers must not be duplicated.");
+        checkVoices(loadOldPhone($language, '', '06123') === '', "{$language}: an old mobile-only number must not be loaded as telephone.");
+        checkVoices(loadOldPhone($language, '030123', '06123') === '030123', "{$language}: only the old telephone number must be loaded.");
+        checkVoices(loadOldPhone($language, '030123 / 06123', '06123') === '030123 / 06123', "{$language}: the telephone field must remain unchanged.");
         foreach ([
             [['30', '20'], '30, 20'],
             [['60', '40'], '60, 40'],
@@ -151,16 +151,16 @@ try {
         checkVoices($result['stored'] && preg_match("/^UPDATE inschrijving SET betaalstatus = 'transfer', random_id = '[0-9a-f]{8}' WHERE InschId = 42;$/", $sql) === 1,
             "{$language}: bank transfer must store its status and booking reference without calling Mollie.");
         $result = registerVoices($language, ['30'], true, 'V', false, false, ['telefoon' => '030123', 'mobiel' => '06123']);
-        checkVoices($result['stored'] && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, "telefoon='030123 / 06123', mobiel=''"))) === 1,
-            "{$language}: both old form fields must be saved together without a separate mobile value.");
+        checkVoices($result['stored'] && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, "telefoon='030123', email=") && !str_contains($sql, 'mobiel='))) === 1,
+            "{$language}: updates must save only telephone and leave the old mobile value unchanged.");
         $result = registerVoices($language, ['30'], true, 'V', false, false, ['telefoon' => '06123', 'existing' => false]);
         checkVoices($result['stored'] && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, "INSERT INTO dlnmr") && str_contains($sql, "'06123', ''"))) === 1,
             "{$language}: a new participant must store the telephone number without a separate mobile value.");
         $result = registerVoices($language, ['30'], true, 'V', false, false, [
             'telefoon' => '06123', 'existing' => ['DlnmrId' => 3, 'telefoon' => '030123', 'mobiel' => '06123'],
         ]);
-        checkVoices($result['stored'] && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, "telefoon='06123 / 030123', mobiel=''"))) === 1,
-            "{$language}: matching an existing participant must preserve and deduplicate old numbers.");
+        checkVoices($result['stored'] && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, "telefoon='06123', email=") && !str_contains($sql, 'mobiel='))) === 1,
+            "{$language}: matching an existing participant must use only the submitted telephone.");
         $result = registerVoices($language, ['30'], true, 'V', false, false, ['telefoon' => '123456', 'limit' => 5]);
         checkVoices(!$result['stored'] && $result['writes'] === [] && str_contains($result['html'], 'aanmeldingsprobleem'),
             "{$language}: an oversized telephone value must not be written.");

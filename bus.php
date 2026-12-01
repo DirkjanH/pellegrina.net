@@ -34,7 +34,7 @@ Kint::$enabled_mode = false;
 		foreach ($cursussen as $cursus) {
 
 			// begin Recordset
-			$query_passagiers = "SELECT d.naam, d.mobiel, i.busheen, i.busterug, i.bus_bijzonderheden FROM dlnmr d, inschrijving i 
+			$query_passagiers = "SELECT d.naam, d.telefoon, i.busheen, i.busterug, i.bus_bijzonderheden FROM dlnmr d, inschrijving i
 	WHERE NOT (d.achternaam LIKE \"%XXX%\" OR d.achternaam LIKE \"%YYY%\" OR d.achternaam LIKE \"%ZZZ%\") AND i.CursusId_FK = {$cursus['cursusid']} 
 	AND d.dlnmrid = i.dlnmrid_fk AND NOT (afgewezen <=> 1) AND (busheen = 1 OR busterug = 1) ORDER BY d.achternaam ASC";
 
@@ -57,7 +57,7 @@ Kint::$enabled_mode = false;
 				<table border="1" cellpadding="5" class="w3-table-all">
 					<tr>
 						<th>Name:</th>
-						<th>Mobile:</th>
+						<th>Telephone:</th>
 						<th>Bus to <?php echo $cursus['plaats'] ?></th>
 						<th>Bus to Prague</th>
 						<th>Remarks</th>
@@ -66,7 +66,7 @@ Kint::$enabled_mode = false;
 					?>
 						<tr>
 							<td><?php echo $passagier['naam']; ?>&nbsp;</td>
-							<td><?php echo $passagier['mobiel']; ?>&nbsp;</td>
+							<td><?php echo htmlspecialchars($passagier['telefoon'] ?? '', ENT_QUOTES, 'UTF-8'); ?>&nbsp;</td>
 							<td>
 								<div align="center"><?php if ($passagier['busheen'] == 1) echo 'X'; ?>&nbsp;</div>
 							</td>
