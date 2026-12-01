@@ -131,7 +131,9 @@ function lp_zoek_query($query, $parameters)
         }
 
         function wis() {
-            document.getElementById("zoeknaam").value = "";
+            var input = document.getElementById("zoeknaam_input");
+            input.value = "";
+            input.focus();
         }
     </script>
 </head>
@@ -140,10 +142,10 @@ function lp_zoek_query($query, $parameters)
     <div id="inhoud"> <?php d($_SESSION, $Inschr) ?> <form
             id="vinden" method="post"
             action="<?php echo htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8'); ?>">
-            <p><label>Naam: </label><input name="zoeknaam" type="text"
-                    id="zoeknaam" size="15"
+            <p><label for="zoeknaam_input">Naam: </label><input name="zoeknaam" type="text"
+                    id="zoeknaam_input" size="15"
                     value="<?php echo htmlspecialchars($_POST['zoeknaam'], ENT_QUOTES, 'UTF-8'); ?>"> <a
-                    href="javascript:wis()" class="w3-text-red w3-hover-white"
+                    href="javascript:wis()" aria-label="Zoeknaam wissen" class="w3-text-red w3-hover-white"
                     style="text-decoration: none; padding: 10px;"><b>X</b></a><br>
                 <label>Alle deelnemers van ooit: </label><input
                     name="oude_dlnrs" type="checkbox" id="oude_dlnrs" value="1"
