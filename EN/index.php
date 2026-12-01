@@ -70,13 +70,13 @@ $jaar = 2027;
     </script>
     <div id="inhoud">
         <div id="envelop" class="w3-hide-small w3-hide-medium">
-            <div id="banner" class="">
-                <div class="bannergeel">Registration for summer 2027 starts on
+            <div class="onzichtbaar">
+                <div class="bannergeel">Registration for summer <?php echo $jaar ?> starts on
                     December 1!</div>
             </div>
-            <div id="" class="onzichtbaar">
-                <div class="bannergroen onzichtbaar">Registration for summer
-                    2027 has started!</div>
+            <div id="banner">
+                <div class="bannergroen">Registration for summer
+                    <?php echo $jaar ?> has started!</div>
             </div>
             <div id="" class="onzichtbaar">
                 <div class="bannergeel">Who registers before March 1 receives

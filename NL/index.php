@@ -80,13 +80,13 @@ $jaar = 2027;
             <!-- Header laden -->
             <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/header.NL.php'; ?>
             <!-- Banner berichten: zichtbaarheid wordt via JavaScript beheerd -->
-            <div id="banner" class="">
-                <div class="bannergeel">De inschrijving voor zomer 2027 start 1
+            <div class="onzichtbaar">
+                <div class="bannergeel">De inschrijving voor zomer <?php echo $jaar ?> start 1
                     december!</div>
             </div>
-            <div id="" class="onzichtbaar">
-                <div class="bannergroen onzichtbaar">De inschrijving voor zomer
-                    2027 is gestart!</div>
+            <div id="banner">
+                <div class="bannergroen">De inschrijving voor zomer
+                    <?php echo $jaar ?> is gestart!</div>
             </div>
             <div id="" class="onzichtbaar">
                 <div class="bannergeel">Wie zich vóór 1 maart aanmeldt, krijgt €
