@@ -293,6 +293,10 @@ namespace {
 					$is_final = in_array($status, ['paid', 'failed', 'expired', 'canceled', 'transfer'], true);
 					$thank_you = str_contains($output, $endpoint === 'dank-EN' ? 'Thank you for registering' : 'Bedankt voor je inschrijving');
 					if ($thank_you !== $is_final) throw new \RuntimeException($name . ': incorrect thank-you page for ' . $status);
+					if ($is_final && $endpoint === 'dank-NL'
+						&& (!str_contains($output, 'Als je je persoonlijke inlogcode') || !str_contains($output, 'met je persoonlijke gegevens.'))) {
+						throw new \RuntimeException($name . ': thank-you page must use informal address');
+					}
 					if (isset($case['discounts'])) {
 						$messages = $endpoint === 'dank-EN' ? [
 							'oost' => '<li>You have applied for the reduced CE/CZ rate.</li>',
@@ -329,6 +333,9 @@ namespace {
 				$provisional = $english ? 'final confirmation of participation can only be given later' : 'definitieve bevestiging van deelname pas later';
 				if (!str_contains($mail['body'], $thank_you) || !str_contains($mail['body'], $provisional)) {
 					throw new \RuntimeException($name . ': missing full provisional registration confirmation');
+				}
+				if (!$english && (!str_contains($mail['body'], 'Als je je persoonlijke inlogcode') || !str_contains($mail['body'], 'met je persoonlijke gegevens.'))) {
+					throw new \RuntimeException($name . ': confirmation mail must use informal address');
 				}
 				if (in_array($case['status'] ?? '', ['failed', 'expired', 'canceled'], true)
 					&& !str_contains($mail['body'], $english ? 'was unsuccessful' : 'niet geslaagd')) {

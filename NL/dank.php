@@ -154,7 +154,7 @@ $message .= "</ul>";
 
 switch ($dlnmr['betaalstatus']) {
 	case 'paid':
-		$message .= "<p>We hebben je aanbetaling ontvangen op onze rekening. Indien die betaling is gedaan met een bankrekening is het volledige bedrag van {$cursus['inschrijfgeld']} ontvangen. NB. indien de betaling is gedaan met een creditcard, heeft de creditcard-maatschappij daarvan een commissie van ca. 3&nbsp;%  afgetrokken. Dit verrekenen wij met de volgende betaling.</p>\n";
+		$message .= "<p>We hebben je aanbetaling ontvangen op onze rekening. Als die betaling is gedaan met een bankrekening is het volledige bedrag van {$cursus['inschrijfgeld']} ontvangen. NB. als de betaling is gedaan met een creditcard, heeft de creditcard-maatschappij daarvan een commissie van ca. 3&nbsp;%  afgetrokken. Dit verrekenen we met de volgende betaling.</p>\n";
 		break;
 	case 'transfer':
 		$message .= "<p>Je inschrijving wordt direct verwerkt als we de betaling van de aanbetaling hebben ontvangen op onze bankrekening <strong>NL60 BUNQ 2177 4957 25</strong> ten name van La Pellegrina, Utrecht. Voor bankoverschrijvingen van buiten de EU: BIC BUNQ NL2A. De aanbetaling bedraagt {$cursus['inschrijfgeld']} of de helft van het totaal verschuldigde cursusbedrag als dat lager is dan {$cursus['inschrijfgeld']} </p>\n";
@@ -172,8 +172,8 @@ switch ($dlnmr['betaalstatus']) {
 
 $message .=
 	<<<MESSAGE
-	<p>Omdat bij het samenstellen van de groep wordt gekeken naar een evenwichtig geheel qua bezetting en niveau, kan definitieve bevestiging van deelname pas later, uiterlijk op {$cursus['datum_beslissing']}, gegeven worden. Indien je niet geplaatst zou kunnen worden, ontvang je uiteraard je aanbetaling terug. Het volledige cursusgeld moet uiteindelijk betaald zijn uiterlijk op {$cursus['datum_betaling']}.</p>
-	<p>Als je je wilt <b>inschrijven voor meer dan één project </b>, vul dan voor elk project het formulier in. Als u uw persoonlijke inlogcode &quot;<strong>{$dlnmr['password']}</strong>&quot; invult onder &quot;zoek de gegevens van vorig jaar&quot; en op de knop klikt, wordt het formulier vooraf gevuld met uw persoonlijke gegevens. <b>Gebruik het formulier niet met je persoonlijke inlogcode voor iemand anders,</b> want dan wordt de informatie beschadigd.</p>
+	<p>Omdat bij het samenstellen van de groep wordt gekeken naar een evenwichtig geheel qua bezetting en niveau, kan definitieve bevestiging van deelname pas later, uiterlijk op {$cursus['datum_beslissing']}, gegeven worden. Als je niet geplaatst zou kunnen worden, ontvang je uiteraard je aanbetaling terug. Het volledige cursusgeld moet uiteindelijk betaald zijn uiterlijk op {$cursus['datum_betaling']}.</p>
+	<p>Als je je wilt <b>inschrijven voor meer dan één project </b>, vul dan voor elk project het formulier in. Als je je persoonlijke inlogcode &quot;<strong>{$dlnmr['password']}</strong>&quot; invult onder &quot;zoek de gegevens van vorig jaar&quot; en op de knop klikt, wordt het formulier vooraf gevuld met je persoonlijke gegevens. <b>Gebruik het formulier niet met je persoonlijke inlogcode voor iemand anders,</b> want dan wordt de informatie beschadigd.</p>
 	<p>Muzikale groeten,</p>
 	<p>Dirkjan Horringa<br>
 	<em>La Pellegrina</em>
