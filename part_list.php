@@ -65,7 +65,7 @@ if (isset($_GET['sorteer']) and $_GET['sorteer'] != "")
 // Debug: toon actieve sortering en filters (kan verwijderd worden)
 d($sorteer, $ook_gepostuleerd, $ook_niet_aangenomen, $ook_gecanceld);
 
-$deelnemers_query = "SELECT d.naam, d.achternaam, CONCAT(a.plaats, \", \", a.land) as \"adres\", d.telefoon, d.mobiel, d.email, i.instr, i.instrumenten, i.toehoorder, i.zangstem, i.vervoer, i.aangenomen, i.afgewezen FROM dlnmr d, adres a, inschrijving i WHERE i.CursusId_FK = {$CursusId} AND d.adresid_FK = a.adresid AND d.dlnmrid = i.dlnmrid_fk  {$ook_niet_aangenomen} {$ook_gepostuleerd} {$ook_gecanceld} ORDER BY {$sorteer} ASC";
+$deelnemers_query = "SELECT d.naam, d.achternaam, CONCAT(a.plaats, \", \", a.land) as \"adres\", d.telefoon, d.email, i.instr, i.instrumenten, i.toehoorder, i.zangstem, i.vervoer, i.aangenomen, i.afgewezen FROM dlnmr d, adres a, inschrijving i WHERE i.CursusId_FK = {$CursusId} AND d.adresid_FK = a.adresid AND d.dlnmrid = i.dlnmrid_fk  {$ook_niet_aangenomen} {$ook_gepostuleerd} {$ook_gecanceld} ORDER BY {$sorteer} ASC";
 // SQL: haal deelnemers met bijbehorend adres en inschrijving
 $deelnemers = select_query($deelnemers_query);
 $aantal_deelnemers = is_array($deelnemers) ? count($deelnemers) : 0;
@@ -80,7 +80,7 @@ $toehoorders_Cursus = select_query("SELECT count(*) FROM inschrijving WHERE Curs
 $cursusnaam = select_query("SELECT cursusnaam_en, YEAR(datum_begin) as jaar FROM cursus WHERE CursusId = {$CursusId}", 1);
 
 // Haal docenten/tutors en contactgegevens op
-$docenten = select_query("SELECT naam, CONCAT(adres, \", \", PC, \" \", plaats, \", \", land) as adres, telefoon, mobiel, email, cd.vak FROM cursus as c, cursusdocenten AS cd, docenten AS d WHERE CursusId_FK = {$CursusId} AND cd.DocId_FK = d.DocId AND c.CursusId = cd.CursusID_FK ORDER BY d.achternaam");
+$docenten = select_query("SELECT naam, CONCAT(adres, \", \", PC, \" \", plaats, \", \", land) as adres, telefoon, email, cd.vak FROM cursus as c, cursusdocenten AS cd, docenten AS d WHERE CursusId_FK = {$CursusId} AND cd.DocId_FK = d.DocId AND c.CursusId = cd.CursusID_FK ORDER BY d.achternaam");
 
 d($deelnemers_query, $deelnemers, $docenten);
 
@@ -129,7 +129,6 @@ foreach ($instrumenten as $record) $instrumententabel[$record['id']] = $record['
                                 <th><input type="submit" name="sorteer"
                                         value="Address:" accesskey="A"></th>
                                 <th>Telephone:</th>
-                                <th>Mobile:</th>
                                 <th>E-mail:</th>
                                 <th><input type="submit" name="sorteer"
                                         value="Instruments:" accesskey="I"></th>
@@ -161,9 +160,7 @@ foreach ($instrumenten as $record) $instrumententabel[$record['id']] = $record['
                                 <td class="klein">
                                     <?php echo $dlnmr['adres']; ?>&nbsp;</td>
                                 <td class="klein">
-                                    <?php echo $dlnmr['telefoon']; ?>&nbsp;</td>
-                                <td class="klein">
-                                    <?php echo $dlnmr['mobiel']; ?>&nbsp;</td>
+                                    <?php echo htmlspecialchars($dlnmr['telefoon'] ?? '', ENT_QUOTES, 'UTF-8'); ?>&nbsp;</td>
                                 <td class="klein">
                                     <?php echo $dlnmr['email']; ?>&nbsp;</td>
                                 <td class="klein">
@@ -190,7 +187,6 @@ foreach ($instrumenten as $record) $instrumententabel[$record['id']] = $record['
                     <th><i>Name:</i></th>
                     <th><i>Address:</i></th>
                     <th><i>Telephone:</i></th>
-                    <th><i>Mobile:</i></th>
                     <th><i>Email:</i></th>
                     <th><i>Subject:</i></th>
                 </tr> <?php
@@ -199,9 +195,7 @@ foreach ($instrumenten as $record) $instrumententabel[$record['id']] = $record['
                         ?> <tr>
                     <td class="klein"><?php echo $docent['naam']; ?>&nbsp;</td>
                     <td class="klein"><?php echo $docent['adres']; ?>&nbsp;</td>
-                    <td class="klein"><?php echo $docent['telefoon']; ?>&nbsp;
-                    </td>
-                    <td class="klein"><?php echo $docent['mobiel']; ?>&nbsp;
+                    <td class="klein"><?php echo htmlspecialchars($docent['telefoon'] ?? '', ENT_QUOTES, 'UTF-8'); ?>&nbsp;
                     </td>
                     <td class="klein"><?php echo $docent['email']; ?>&nbsp;</td>
                     <td class="klein"><?php echo $docent['vak']; ?>&nbsp;</td>
