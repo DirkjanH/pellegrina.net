@@ -309,10 +309,10 @@ FOUT;
 			d($_POST['AdresId_FK']);
 			$dlnmrSQL = sprintf(
 				"INSERT INTO dlnmr (voornaam, tussenvoegsels, achternaam, naam, password,
-					geboortedatum, geslacht, taal, telefoon, mobiel, email, dieet, publiciteit, naam_aanbrenger, 
+					geboortedatum, geslacht, taal, telefoon, email, dieet, publiciteit, naam_aanbrenger,
 					publiciteit_tx, oost, student, AdresId_FK, 
 					eerste_inschrijving) 
-					VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())",
+					VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())",
 				quote($_POST['voornaam']),
 				quote($_POST['tussenvoegsels']),
 				quote($_POST['achternaam']),
@@ -322,7 +322,6 @@ FOUT;
 				quote($_POST['geslacht']),
 				quote($_POST['taal']),
 				quote($_POST['telefoon']),
-				quote(''),
 				quote($_POST['email']),
 				quote($_POST['dieet']),
 				quote($_POST['publiciteit']),
@@ -334,12 +333,20 @@ FOUT;
 			);
 		}
 
-		exec_query($dlnmrSQL);
-		if (empty($dlnmr)) $dlnmr = lastID(); // de nieuw gegenereerde deelnemer-entry
+		$dlnmrOpgeslagen = exec_query($dlnmrSQL);
+		if (!$dlnmrOpgeslagen) {
+			$error = true;
+			$fout = '<div id="aanmeldingsprobleem"><h2>Je inschrijving kon niet worden opgeslagen.</h2><p>Neem contact op met <a href="mailto:aanmelding@pellegrina.net">aanmelding@pellegrina.net</a>.</p></div>';
+		} elseif (empty($dlnmr)) {
+			$dlnmr = lastID();
+		}
 
-		d($dlnmrSQL, $password, $dlnmr);
+		d($dlnmrSQL, $password, $dlnmr ?? null);
 
-		$Inschrijvingbestaat = select_query(sprintf("SELECT InschId FROM inschrijving WHERE DlnmrId_FK=%s AND CursusId_FK=%s", quote($dlnmr), quote($_POST['CursusId_FK'])), 0);
+		$Inschrijvingbestaat = false;
+		if ($dlnmrOpgeslagen) {
+			$Inschrijvingbestaat = select_query(sprintf("SELECT InschId FROM inschrijving WHERE DlnmrId_FK=%s AND CursusId_FK=%s", quote($dlnmr), quote($_POST['CursusId_FK'])), 0);
+		}
 		d($Inschrijvingbestaat);
 
 		if (isset($Inschrijvingbestaat) and $Inschrijvingbestaat > 0) {

@@ -24,6 +24,7 @@ function select_query($query, $index = 2 ) {
 	}
 	catch(PDOException $e) {
 		echo "Fout: {$e}<br>";
+		return false;
 	}
 }
 

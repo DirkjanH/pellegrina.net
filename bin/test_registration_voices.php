@@ -27,8 +27,9 @@ function select_query($query, $index = 2) {
     throw new RuntimeException('Unexpected fixture query: ' . $query);
 }
 function exec_query($query) {
-    global $voiceWrites, $testTransfer;
+    global $voiceWrites, $testTransfer, $failParticipantInsert;
     $voiceWrites[] = $query;
+    if ($failParticipantInsert && str_contains($query, 'INSERT INTO dlnmr ')) return false;
     if (str_contains($query, 'INSERT INTO inschrijving ') && !$testTransfer) throw new VoiceRegistrationStored($query);
     if ($testTransfer && str_contains($query, "UPDATE inschrijving SET betaalstatus = 'transfer'")) {
         throw new TransferRegistrationStored($query);
@@ -39,9 +40,10 @@ function checkVoices($condition, $message) {
     if (!$condition) throw new RuntimeException($message);
 }
 function registerVoices($language, $selection, $withInstrument = true, $gender = 'V', $transfer = false, $eastern = false, $phonePost = []) {
-    global $voiceRoot, $voiceWrites, $testTransfer, $phoneLimit, $existingParticipant;
+    global $voiceRoot, $voiceWrites, $testTransfer, $phoneLimit, $existingParticipant, $failParticipantInsert;
     $voiceWrites = [];
     $testTransfer = $transfer;
+    $failParticipantInsert = !empty($phonePost['fail_dlnmr']);
     $_GET = [];
     $_SERVER['DOCUMENT_ROOT'] = $voiceRoot;
     $_SERVER['PHP_SELF'] = "/{$language}/romantic/aanmelding.php";
@@ -154,8 +156,14 @@ try {
         checkVoices($result['stored'] && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, "telefoon='030123', email=") && !str_contains($sql, 'mobiel='))) === 1,
             "{$language}: updates must save only telephone and leave the old mobile value unchanged.");
         $result = registerVoices($language, ['30'], true, 'V', false, false, ['telefoon' => '06123', 'existing' => false]);
-        checkVoices($result['stored'] && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, "INSERT INTO dlnmr") && str_contains($sql, "'06123', ''"))) === 1,
-            "{$language}: a new participant must store the telephone number without a separate mobile value.");
+        checkVoices($result['stored'] && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, 'INSERT INTO dlnmr ') && str_contains($sql, 'telefoon, email') && str_contains($sql, "'06123', 'test@example.invalid'") && !str_contains($sql, 'mobiel'))) === 1,
+            "{$language}: a new participant must insert using only the telephone column.");
+        $result = registerVoices($language, ['30'], true, 'V', false, false, ['telefoon' => '06123', 'existing' => false, 'fail_dlnmr' => true]);
+        checkVoices(!$result['stored']
+            && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, 'INSERT INTO dlnmr '))) === 1
+            && count(array_filter($result['writes'], static fn($sql) => str_contains($sql, 'INSERT INTO inschrijving '))) === 0
+            && str_contains($result['html'], 'aanmelding@pellegrina.net'),
+            "{$language}: a failed participant insert must not attempt a registration with a missing foreign key.");
         $result = registerVoices($language, ['30'], true, 'V', false, false, [
             'telefoon' => '06123', 'existing' => ['DlnmrId' => 3, 'telefoon' => '030123', 'mobiel' => '06123'],
         ]);
