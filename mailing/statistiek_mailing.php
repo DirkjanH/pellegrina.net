@@ -312,6 +312,7 @@ if ($mailing) {
 																	$percentage_geopend = $totaal > 0 ? ' (' . round(($geopend / $totaal) * 100, 1) . ' %)' : '';
 																	echo '<p class="w3-small"><a class="w3-light-green w3-border-green" href="?mailing=' . $id . '">' . $id . '</a> '
 																		. h($m['subject']) . h($percentage_geopend)
+																		. ' <a href="toon%20mailing.php?mailing=' . $id . '" target="_blank" rel="noopener">Toon mailing</a>'
 																		. ' <button type="submit" class="delete-mailing" name="delete_mailing" value="' . $id . '" aria-label="Mailing wissen" title="Mailing wissen" onclick="return confirm(\'Deze mailing en alle bijbehorende adressen definitief wissen?\');">&times;</button></p>' . PHP_EOL;
 																} ?>
 		</form> <?php if ($actieFout !== ''): ?> <p>

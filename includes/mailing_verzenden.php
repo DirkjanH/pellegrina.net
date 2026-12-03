@@ -163,7 +163,7 @@ function mailingVerzendBlok(PDO $db, int $mailingId, callable $maakMailer): void
     }
 }
 
-function mailingVerwerkWachtrij(PDO $db, callable $maakMailer): bool
+function mailingVerwerkWachtrij(PDO $db, callable $maakMailer, ?int $mailingIdFilter = null): bool
 {
     if (!mailingVerzendLock($db)) return false;
     try {
@@ -171,8 +171,15 @@ function mailingVerwerkWachtrij(PDO $db, callable $maakMailer): bool
         if ($klok === false) throw new RuntimeException('De verzendklok ontbreekt.');
         if ($klok > date('Y-m-d H:i:s')) return false;
 
-        $stmt = $db->prepare('SELECT mailing_id FROM mailing_verzendtaken WHERE status = ? AND volgende_poging <= ? ORDER BY volgende_poging, mailing_id LIMIT 1');
-        $stmt->execute(['wacht', date('Y-m-d H:i:s')]);
+        $sql = 'SELECT mailing_id FROM mailing_verzendtaken WHERE status = ? AND volgende_poging <= ?';
+        $parameters = ['wacht', date('Y-m-d H:i:s')];
+        if ($mailingIdFilter !== null) {
+            $sql .= ' AND mailing_id = ?';
+            $parameters[] = $mailingIdFilter;
+        }
+        $sql .= ' ORDER BY volgende_poging, mailing_id LIMIT 1';
+        $stmt = $db->prepare($sql);
+        $stmt->execute($parameters);
         $mailingId = $stmt->fetchColumn();
         if ($mailingId === false) return false;
         $mailingId = (int) $mailingId;

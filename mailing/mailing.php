@@ -134,6 +134,7 @@ if (empty($_SESSION['mailing_authenticated'])) {
 		require_once($_SERVER['DOCUMENT_ROOT'] . '/includes/includes2027.php');
 		require_once $_SERVER['DOCUMENT_ROOT'] . '/vendor/autoload.php';
 		require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/google_contacts.php';
+		require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/mailing_verzenden.php';
 
 		use Pelago\Emogrifier\CssInliner;
 		use function \PHP81_BC\strftime;
@@ -1102,20 +1103,10 @@ if (empty($_SESSION['mailing_authenticated'])) {
 				$nieuwsbrief = select_query($query_messages, 1);
 
 				if (isset($mailingId_FK)) {
-					echo '<section class="mailing-result">';
-					echo '<div class="mailing-result-actions">';
-					echo '<button class="mailing-result-close" type="button" onclick="sluitMailingResultaat()">Sluiten</button>';
-					echo '<strong>Mailing nr. ' . $mailingId_FK . ' is klaargezet.</strong>';
-					echo '<span>Totaal aantal adressen: ' . ($mailing_aantal ?? 0) . '</span>';
-					echo '<a href="toon%20mailing.php?mailing=' . $mailingId_FK . '" target="_blank">Toon mailing</a>';
-					echo '<a href="statistiek_mailing.php?mailing=' . (int) $mailingId_FK . '" target="_blank">Verzending beheren</a>';
-					echo '</div>';
-					echo '<div class="mailing-result-names">';
-					foreach ($mailing_namen as $naam) {
-						echo '<span>' . htmlspecialchars($naam, ENT_QUOTES, 'UTF-8') . '</span>';
-					}
-					echo '</div>';
-					echo '</section>';
+					$mailingId_FK = (int) $mailingId_FK;
+					mailingInWachtrij($db, $mailingId_FK);
+					header('Location: /mailing/verzend_voortgang.php?mailing=' . $mailingId_FK, true, 303);
+					exit;
 				}
 				break; // einde verzend mailing
 		}

@@ -65,6 +65,14 @@ file_put_contents($root . '/send.php',
     '<?php require ' . var_export($repository . '/mailing/send mailing.php', true) . ';');
 file_put_contents($root . '/statistiek_mailing.php',
     '<?php require ' . var_export($repository . '/mailing/statistiek_mailing.php', true) . ';');
+file_put_contents($root . '/verzend_voortgang.php',
+    '<?php require ' . var_export($repository . '/mailing/verzend_voortgang.php', true) . ';');
+file_put_contents($root . '/authenticate.php', <<<'PHP'
+<?php
+session_start();
+$_SESSION['mailing_authenticated'] = true;
+echo 'ok';
+PHP);
 file_put_contents($root . '/vendor/autoload.php', '<?php class Kint { public static $enabled_mode; } function d(...$args) {}');
 file_put_contents($root . '/includes/includes2027.php', <<<'PHP'
 <?php
@@ -203,6 +211,7 @@ try {
     $form = file_get_contents($sendUrl);
     checkUnsubscribe(str_contains($form, 'Mailing starten') && str_contains($form, 'aantal emails = 4'), 'Statistics must show mailing controls and progress.');
     checkUnsubscribe(str_contains($form, 'href="mailing.php"') && str_contains($form, 'Mailing opstellen'), 'Statistics must link to the mailing editor.');
+    checkUnsubscribe(str_contains($form, 'toon%20mailing.php?mailing=1'), 'Statistics must link to the rendered mailing.');
     checkUnsubscribe(preg_match('/name="csrf_token"\s+value="([^"]+)"/', $form, $csrf) === 1, 'Mailing confirmation token missing.');
     $cookie = '';
     foreach ($http_response_header as $header) {
@@ -323,6 +332,67 @@ try {
     file_get_contents('http://127.0.0.1:' . $port . '/statistiek_mailing.php?mailing=5', false, $deleteContext);
     checkUnsubscribe((int) $db->query('SELECT COUNT(*) FROM mailing_opdrachten WHERE mailingId = 5')->fetchColumn() === 0,
         'Deleting a mailing from statistics must still work.');
+
+    $stmt->execute([7, '<p>Progress test</p>', 'Progress', 'info@pellegrina.net', 'La Pellegrina', '', 0, '2026-01-01', '']);
+    $insertProgress = $db->prepare('INSERT INTO mailing_adressen (mailingId_FK, naam, voornaam, email, cursus, password, DlnmrId, kenmerk) VALUES (7, ?, ?, ?, ?, ?, ?, ?)');
+    $insertProgress->execute(['Progress One', 'Progress', 'progress1@example.org', '', '', '', 'progress1']);
+    $insertProgress->execute(['Progress Two', 'Progress', 'progress2@example.org', '', '', '', 'progress2']);
+    mailingInWachtrij($db, 7);
+    $db->exec("UPDATE mailing_verzendklok SET volgende_blok = '2000-01-01 00:00:00' WHERE id = 1");
+
+    file_get_contents('http://127.0.0.1:' . $port . '/authenticate.php');
+    $progressCookie = '';
+    foreach ($http_response_header as $header) {
+        if (stripos($header, 'Set-Cookie:') === 0) $progressCookie = trim(explode(';', substr($header, 11))[0]);
+    }
+    checkUnsubscribe($progressCookie !== '', 'Progress page authentication cookie missing.');
+    $progressUrl = 'http://127.0.0.1:' . $port . '/verzend_voortgang.php?mailing=7';
+    $progressContext = stream_context_create(['http' => ['header' => "Cookie: {$progressCookie}\r\n"]]);
+    $progressPage = file_get_contents($progressUrl, false, $progressContext);
+    checkUnsubscribe(str_contains($progressPage, 'Mailing wordt verzonden')
+        && str_contains($progressPage, 'window.location.replace(statisticsUrl)'),
+        'The progress page must display live progress and navigate to statistics when complete.');
+    checkUnsubscribe(preg_match('/const csrfToken = "([a-f0-9]{64})";/', $progressPage, $progressCsrf) === 1,
+        'Progress request token missing.');
+
+    $badProgressContext = stream_context_create(['http' => [
+        'method' => 'POST',
+        'header' => "Content-Type: application/x-www-form-urlencoded\r\nCookie: {$progressCookie}\r\n",
+        'content' => http_build_query(['mailing' => 7, 'csrf_token' => 'invalid', 'actie' => 'voortgang']),
+        'ignore_errors' => true,
+    ]]);
+    file_get_contents($progressUrl, false, $badProgressContext);
+    checkUnsubscribe(str_contains($http_response_header[0] ?? '', '403'), 'Progress requests must validate their CSRF token.');
+
+    $progressPostContext = stream_context_create(['http' => [
+        'method' => 'POST',
+        'header' => "Content-Type: application/x-www-form-urlencoded\r\nCookie: {$progressCookie}\r\n",
+        'content' => http_build_query([
+            'mailing' => 7,
+            'csrf_token' => $progressCsrf[1],
+            'actie' => 'voortgang',
+        ]),
+        'ignore_errors' => true,
+    ]]);
+    $progressResult = file_get_contents($progressUrl, false, $progressPostContext);
+    $progressData = json_decode($progressResult, true, 512, JSON_THROW_ON_ERROR);
+    checkUnsubscribe(($progressData['status'] ?? '') === 'afgerond'
+        && (int) ($progressData['verzonden'] ?? 0) === 2
+        && (int) ($progressData['percentage'] ?? 0) === 100,
+        'The progress endpoint must send the selected mailing and report completion.');
+    $finalProgress = json_decode(
+        file_get_contents($progressUrl . '&status=1', false, $progressContext),
+        true,
+        512,
+        JSON_THROW_ON_ERROR
+    );
+    checkUnsubscribe(($finalProgress['status'] ?? '') === 'afgerond'
+        && (int) ($finalProgress['verzonden'] ?? 0) === 2,
+        'Read-only progress polling must report the live sending status.');
+    $sent = array_map(static fn($line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR), file($root . '/sent', FILE_IGNORE_NEW_LINES));
+    checkUnsubscribe(array_column(array_slice($sent, -2), 'recipient') === ['progress1@example.org', 'progress2@example.org'],
+        'The progress endpoint must send only recipients in its selected mailing.');
+
     try {
         mailingAfmeldToken($db, 'first@example.org');
         throw new RuntimeException('Unsubscribed address was allowed to receive a token.');
@@ -341,7 +411,7 @@ try {
     checkUnsubscribe($passwordMessages[0]['body'] === 'Known|{cursus}|0|0', 'Known passwords must be preserved.');
     checkUnsubscribe($passwordMessages[1]['body'] === 'Empty|{cursus}|????|????', 'Empty passwords must be replaced with question marks.');
     checkUnsubscribe($passwordMessages[2]['body'] === 'Null|{cursus}|????|????', 'Missing passwords must be replaced with question marks.');
-    echo "PASS: unsubscribe, queued mailing, batching, resumption and failure handling.\n";
+    echo "PASS: unsubscribe, queued mailing, live progress, batching, resumption and failure handling.\n";
 } finally {
     if (is_resource($server)) {
         proc_terminate($server);
@@ -350,10 +420,11 @@ try {
     unset($exception);
     $stmt = null;
     $insert = null;
+    $insertProgress = null;
     $insertPasswords = null;
     $db = null;
     gc_collect_cycles();
-    foreach (['status', 'db.sqlite', 'server.log', 'sent', 'afmelden.php', 'send.php', 'statistiek_mailing.php', 'connections/connect_PDO.php', 'includes/functies.php', 'includes/mailing_afmelden.php', 'includes/mailing_verzenden.php', 'includes/includes2027.php', 'includes/mailfuncties.inc.php', 'vendor/autoload.php'] as $file) {
+    foreach (['status', 'db.sqlite', 'server.log', 'sent', 'afmelden.php', 'send.php', 'statistiek_mailing.php', 'verzend_voortgang.php', 'authenticate.php', 'connections/connect_PDO.php', 'includes/functies.php', 'includes/mailing_afmelden.php', 'includes/mailing_verzenden.php', 'includes/includes2027.php', 'includes/mailfuncties.inc.php', 'vendor/autoload.php'] as $file) {
         $path = $root . '/' . $file;
         if (file_exists($path)) unlink($path);
     }
