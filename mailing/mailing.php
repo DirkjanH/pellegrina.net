@@ -1154,7 +1154,12 @@ if (empty($_SESSION['mailing_authenticated'])) {
 				versionCheck: false,
 				allowedContent: true,
 				disallowedContent: '',
+				extraPlugins: 'uploadimage',
 				removePlugins: 'easyimage,exportpdf,scayt,wsc',
+				// Geplakte of gesleepte afbeeldingen worden naar /mailing-img/
+				// geüpload en als absolute URL in de mail opgenomen.
+				uploadUrl: '/mailing/upload_image.php?responseType=json',
+				filebrowserImageUploadUrl: '/mailing/upload_image.php',
 				toolbarCanCollapse: true,
 				toolbar: [{
 					name: 'document',
