@@ -23,6 +23,10 @@ De werker verstuurt maximaal 40 berichten per blok en wacht na ieder blok minste
 
 Een SMTP-verzending en de registratie daarvan in de database zijn niet atomair. Bij een onderbreking tijdens een bericht stopt de werker daarom bij de volgende poging en vraagt om een keuze: opnieuw proberen of het bericht als verzonden registreren. Controleer eerst de server- en maillogs; opnieuw proberen kan een dubbele mail veroorzaken. Verwijder of reset de bestaande verzendtijden niet bij het hervatten.
 
+## Afbeeldingen in mailings
+
+Een afbeelding kan rechtstreeks in de editor worden geplakt of gesleept, of via het Image-dialoog (tabblad *Upload*) worden geüpload. De afbeelding wordt door `mailing/upload_image.php` opgeslagen in de map `/mailing-img/` in de webroot en in de mail opgenomen als absolute URL (`https://pellegrina.net/mailing-img/…`), zodat ontvangers haar zien zonder dat de mail zelf groter wordt. De map wordt bij de eerste upload automatisch aangemaakt; PHP moet daarvoor schrijfrechten in de webroot hebben. Alleen JPEG, PNG, GIF en WebP tot 8 MB worden geaccepteerd en uploaden kan alleen na aanmelding bij het mailingbeheer. Verwijder afbeeldingen niet uit `/mailing-img/` zolang verzonden mailings ze nog tonen.
+
 ## Beveiliging adresformulieren
 
 De Nederlandse en Engelse adresformulieren gebruiken een Google reCAPTCHA-sitesleutel. Plaats vóór publicatie de bijbehorende geheime sleutel in `/var/www/vhosts/horringa.net/private/recaptcha.php`, buiten de webroot. Dit PHP-bestand moet een array met sleutel `secret` teruggeven en leesbaar zijn voor PHP. Plaats het niet in de repository. Als het bestand ontbreekt, kan de sleutel ook via de PHP-omgevingsvariabele of servervariabele `RECAPTCHA_SECRET` worden ingesteld. Een aanwezig maar ongeldig privébestand geeft een fout. Zonder geldige sleutel, werkende cURL-extensie en bereikbare Google-verificatie worden aanvragen niet opgeslagen.
