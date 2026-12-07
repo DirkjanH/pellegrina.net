@@ -18,3 +18,5 @@ Disallow: /publ/
 Disallow: /video/
 Disallow: /Zend/
 
+Sitemap: https://pellegrina.net/sitemap.xml
+
