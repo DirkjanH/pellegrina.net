@@ -17,7 +17,7 @@ class SearchFixtureStatement {
     public function fetchAll($mode) {
         global $fixture;
         if (str_starts_with($this->query, 'SELECT DISTINCT DlnmrId')) return $fixture['rows'] ?: [];
-        if (str_contains($this->query, 'SELECT CursusId_FK')) return [['CursusId_FK' => 101]];
+        if (str_contains($this->query, 'SELECT CursusId_FK')) return $fixture['courseRows'];
         throw new RuntimeException('Unexpected fixture query: ' . $this->query);
     }
 }
@@ -85,12 +85,12 @@ function checkSearch($condition, $message) {
     if (!$condition) throw new RuntimeException($message);
 }
 
-function searchRequest($session, $post, $page, $rows, $course = null) {
+function searchRequest($session, $post, $page, $rows, $course = null, $courseRows = [['CursusId_FK' => 101]]) {
     $process = proc_open([PHP_BINARY, __FILE__, '--request'], [
         0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w'],
     ], $pipes);
     if (!is_resource($process)) throw new RuntimeException('Could not start name-search fixture.');
-    fwrite($pipes[0], json_encode(compact('session', 'post', 'page', 'rows', 'course'), JSON_THROW_ON_ERROR));
+    fwrite($pipes[0], json_encode(compact('session', 'post', 'page', 'rows', 'course', 'courseRows'), JSON_THROW_ON_ERROR));
     fclose($pipes[0]);
     $output = stream_get_contents($pipes[1]);
     $errors = stream_get_contents($pipes[2]);
@@ -137,6 +137,11 @@ checkSearch($result['session']['Inschr'] === [], 'No matches must clear the prev
 checkSearch(!str_contains($result['html'], 'ToonId(' . 502 . ')'), 'No matches must not redisplay stale results.');
 checkSearch(str_contains($result['html'], '(totaal:0)'), 'No matches must show a zero count.');
 echo "PASS: an empty historical search remains empty after navigation.\n";
+
+$result = searchRequest([], $post, '/onderhoud/LP_persoonlijk.php', $rows, null, []);
+checkSearch(str_contains($result['html'], 'ToonId(501)'), 'A participant without registrations must remain visible in historical search results.');
+checkSearch(!str_contains($result['html'], 'Geen namen gevonden'), 'A participant without registrations must not trigger a no-names message.');
+echo "PASS: historical participants without registrations appear without a misleading message.\n";
 
 $result = searchRequest($result['session'], ['zoek' => 'zoek', 'zoeknaam' => '', 'cursus' => 'alles'], '/onderhoud/LP_persoonlijk.php', $currentRows);
 $result = searchRequest($result['session'], [], '/onderhoud/LP_rekening.php', $currentRows);

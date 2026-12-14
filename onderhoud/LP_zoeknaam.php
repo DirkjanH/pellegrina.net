@@ -63,8 +63,6 @@ if ((isset($_POST["zoek"])) and ($_POST["zoek"] == "zoek") and ($_POST["oude_dln
             foreach ($Cursussen as $cursusdeelname) {
                 $grijs[$ins['DlnmrId']] = !(in_array($cursusdeelname['CursusId_FK'], $cur));
             } // foreach Cursussen
-        else
-            echo ('Geen namen gevonden</br>');
     } // foreach Inschr
 } // if zoek
 
