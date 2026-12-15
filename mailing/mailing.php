@@ -403,9 +403,10 @@ if (empty($_SESSION['mailing_authenticated'])) {
 			//	unset($lijst[0]);
 			$i = 0;
 			foreach ($lijst as $adres) {
-				$tmp = explode(' <', $adres);
+				$tmp = explode(' <', $adres, 2);
+				if (!isset($tmp[1])) continue;
 				$tmp[0] = trim($tmp[0], '"<> ');
-				$tmp[1] = trim($tmp[1], '"<> ');
+				$tmp[1] = mailingNormaliseerEmail($tmp[1]);
 				$tmp['voornaam'] = substr($tmp[0], 0, strpos($tmp[0], ' '));
 				$tmp['achternaam'] = substr(stristr($tmp[0], ' '), 1);
 				if ($tmp[1] != '') {
@@ -1076,7 +1077,7 @@ if (empty($_SESSION['mailing_authenticated'])) {
 							$smailingId_FK = $mailingId_FK;
 							$snaam = $adres['naam'];
 							$svoornaam = $adres['voornaam'];
-							$semail = $adres['email'];
+							$semail = mailingNormaliseerEmail((string) $adres['email']);
 							$scursus = $adres['cursus'];
 							$spassword = $adres['password'];
 							$sid = $adres['DlnmrId'];

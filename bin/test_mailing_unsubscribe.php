@@ -112,6 +112,10 @@ try {
     $_SERVER['DOCUMENT_ROOT'] = $root;
     require $root . '/includes/mailfuncties.inc.php';
     require $repository . '/includes/mailing_verzenden.php';
+    checkUnsubscribe(
+        mailingNormaliseerEmail("\"<last@gmail.com> \r\n") === 'last@gmail.com',
+        'Trailing whitespace must not leave the Google address closing bracket behind.'
+    );
     $db->exec('CREATE TABLE mailing_afmeldingen (email TEXT PRIMARY KEY, token TEXT NOT NULL UNIQUE, afgemeld_op TEXT)');
     $db->exec('CREATE TABLE mailing_adressen (mailadresId INTEGER PRIMARY KEY, mailingId_FK INTEGER, naam TEXT, voornaam TEXT, email TEXT, cursus TEXT, password TEXT, DlnmrId TEXT, kenmerk TEXT, tijd_verzonden TEXT, tijd_geopend TEXT, verzend_fout TEXT)');
     $db->exec('CREATE TABLE mailing_opdrachten (mailingId INTEGER PRIMARY KEY, message TEXT, subject TEXT, `From` TEXT, FromName TEXT, CC TEXT, verzonden_mails INTEGER, tijd_aanmaak TEXT, log TEXT)');
@@ -484,7 +488,20 @@ try {
         && (int) $db->query('SELECT verzonden_mails FROM mailing_opdrachten WHERE mailingId = 8')->fetchColumn() === 3
         && $db->query('SELECT status FROM mailing_verzendtaken WHERE mailing_id = 8')->fetchColumn() === 'afgerond',
         'Resuming after correction must send the corrected mail without resending earlier recipients.');
-    echo "PASS: unsubscribe, queued mailing, live progress, batching, resumption, invalid-address correction and failure handling.\n";
+
+    $stmt->execute([9, $html, 'Gmail addresses', 'info@pellegrina.net', 'La Pellegrina', '', 0, '2026-01-01', '']);
+    $insertGoogle = $db->prepare('INSERT INTO mailing_adressen (mailingId_FK, naam, voornaam, email, cursus, password, DlnmrId, kenmerk) VALUES (9, ?, ?, ?, ?, ?, ?, ?)');
+    $insertGoogle->execute(['First', 'First', 'first@gmail.com', '', '', '', 'first']);
+    $insertGoogle->execute(['Last', 'Last', "last@gmail.com>\r\n", '', '', '', 'last']);
+    mailingInWachtrij($db, 9);
+    $db->exec("UPDATE mailing_verzendtaken SET volgende_poging = '2000-01-01 00:00:00' WHERE mailing_id = 9");
+    $db->exec("UPDATE mailing_verzendklok SET volgende_blok = '2000-01-01 00:00:00' WHERE id = 1");
+    checkUnsubscribe(mailingVerwerkWachtrij($db, static fn() => new LPmailer()), 'Gmail recipients with a trailing bracket did not send.');
+    $sent = array_map(static fn($line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR), file($root . '/sent', FILE_IGNORE_NEW_LINES));
+    checkUnsubscribe(array_column(array_slice($sent, -2), 'recipient') === ['first@gmail.com', 'last@gmail.com']
+        && (int) $db->query('SELECT verzonden_mails FROM mailing_opdrachten WHERE mailingId = 9')->fetchColumn() === 2,
+        'The final Gmail address must be sent without its stray closing bracket.');
+    echo "PASS: unsubscribe, queued mailing, live progress, batching, resumption, invalid-address correction, Gmail normalization and failure handling.\n";
 } finally {
     if (is_resource($server)) {
         proc_terminate($server);

@@ -12,6 +12,11 @@ function mailingVerzendUnlock(PDO $db): void
     $db->query("SELECT RELEASE_LOCK('pellegrina_mailing_worker')");
 }
 
+function mailingNormaliseerEmail(string $email): string
+{
+    return trim(trim($email), '"<> ');
+}
+
 function mailingControleerOpslag(PDO $db): void
 {
     if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'mysql') return;
@@ -137,7 +142,7 @@ function mailingVerzendBlok(PDO $db, int $mailingId, callable $maakMailer): void
         if ($verzonden >= 40) break;
         if (!empty($adres['tijd_verzonden']) || !empty($adres['verzend_fout'])) continue;
 
-        $recipientRaw = trim(stripslashes((string) $adres['email']));
+        $recipientRaw = mailingNormaliseerEmail(stripslashes((string) $adres['email']));
         $recipient = filter_var($recipientRaw, FILTER_VALIDATE_EMAIL);
         if (!$recipient) {
             $melding = 'Ongeldig e-mailadres bij mailadresId ' . (int) $adres['mailadresId'] . '.';
