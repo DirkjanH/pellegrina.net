@@ -89,6 +89,7 @@ file_put_contents($root . '/includes/mailfuncties.inc.php', <<<'PHP'
 class LPmailer {
     public $Timeout, $Subject, $Body, $AltBody, $ErrorInfo = '', $recipient, $headers = [];
     public function AddAddress($address, $name) { $this->recipient = $address; return true; }
+    public function isHTML($enabled) {}
     public function addCustomHeader($name, $value) { $this->headers[$name] = $value; return true; }
     public function Send() {
         if ($this->recipient === 'failure@example.org') { $this->ErrorInfo = 'SMTP test error'; return false; }
@@ -112,7 +113,7 @@ try {
     require $root . '/includes/mailfuncties.inc.php';
     require $repository . '/includes/mailing_verzenden.php';
     $db->exec('CREATE TABLE mailing_afmeldingen (email TEXT PRIMARY KEY, token TEXT NOT NULL UNIQUE, afgemeld_op TEXT)');
-    $db->exec('CREATE TABLE mailing_adressen (mailadresId INTEGER PRIMARY KEY, mailingId_FK INTEGER, naam TEXT, voornaam TEXT, email TEXT, cursus TEXT, password TEXT, DlnmrId TEXT, kenmerk TEXT, tijd_verzonden TEXT, tijd_geopend TEXT)');
+    $db->exec('CREATE TABLE mailing_adressen (mailadresId INTEGER PRIMARY KEY, mailingId_FK INTEGER, naam TEXT, voornaam TEXT, email TEXT, cursus TEXT, password TEXT, DlnmrId TEXT, kenmerk TEXT, tijd_verzonden TEXT, tijd_geopend TEXT, verzend_fout TEXT)');
     $db->exec('CREATE TABLE mailing_opdrachten (mailingId INTEGER PRIMARY KEY, message TEXT, subject TEXT, `From` TEXT, FromName TEXT, CC TEXT, verzonden_mails INTEGER, tijd_aanmaak TEXT, log TEXT)');
     $db->exec('CREATE TABLE mailing_verzendtaken (mailing_id INTEGER PRIMARY KEY, status TEXT, volgende_poging TEXT, laatste_fout TEXT, bezig_adres INTEGER)');
     $db->exec("CREATE TABLE mailing_verzendklok (id INTEGER PRIMARY KEY, volgende_blok TEXT); INSERT INTO mailing_verzendklok VALUES (1, '2000-01-01 00:00:00')");
@@ -411,7 +412,30 @@ try {
     checkUnsubscribe($passwordMessages[0]['body'] === 'Known|{cursus}|0|0', 'Known passwords must be preserved.');
     checkUnsubscribe($passwordMessages[1]['body'] === 'Empty|{cursus}|????|????', 'Empty passwords must be replaced with question marks.');
     checkUnsubscribe($passwordMessages[2]['body'] === 'Null|{cursus}|????|????', 'Missing passwords must be replaced with question marks.');
-    echo "PASS: unsubscribe, queued mailing, live progress, batching, resumption and failure handling.\n";
+
+    $stmt->execute([8, $html, 'Invalid address', 'info@pellegrina.net', 'La Pellegrina', '', 0, '2026-01-01', '']);
+    $insertInvalid = $db->prepare('INSERT INTO mailing_adressen (mailingId_FK, naam, voornaam, email, cursus, password, DlnmrId, kenmerk) VALUES (8, ?, ?, ?, ?, ?, ?, ?)');
+    $insertInvalid->execute(['Before', 'Before', 'before@example.org', '', '', '', 'before']);
+    $insertInvalid->execute(['Bad', 'Bad', 'not-an-email', '', '', '', 'bad']);
+    $insertInvalid->execute(['After', 'After', 'after@example.org', '', '', '', 'after']);
+    mailingInWachtrij($db, 8);
+    $db->exec("UPDATE mailing_verzendklok SET volgende_blok = '2000-01-01 00:00:00' WHERE id = 1");
+    checkUnsubscribe(mailingVerwerkWachtrij($db, static fn() => new LPmailer()), 'Mailing with an invalid address did not complete.');
+    $invalidStatus = mailingAfmeldVerzendStatus($db, 8);
+    checkUnsubscribe((int) $invalidStatus['resterend'] === 0 && (int) $invalidStatus['ongeldig'] === 1,
+        'Invalid address must be skipped and excluded from remaining recipients.');
+    checkUnsubscribe((int) $db->query('SELECT verzonden_mails FROM mailing_opdrachten WHERE mailingId = 8')->fetchColumn() === 2
+        && $db->query('SELECT status FROM mailing_verzendtaken WHERE mailing_id = 8')->fetchColumn() === 'afgerond',
+        'Valid recipients must still be sent and the mailing completed.');
+    $sent = array_map(static fn($line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR), file($root . '/sent', FILE_IGNORE_NEW_LINES));
+    $invalidMessages = array_slice($sent, -3);
+    checkUnsubscribe(array_column($invalidMessages, 'recipient') === [
+        'before@example.org',
+        'info@pellegrina.net',
+        'after@example.org',
+    ] && str_contains($invalidMessages[1]['body'], 'not-an-email'),
+        'The sender must be notified of the invalid address while delivery continues afterward.');
+    echo "PASS: unsubscribe, queued mailing, live progress, batching, resumption, invalid addresses and failure handling.\n";
 } finally {
     if (is_resource($server)) {
         proc_terminate($server);

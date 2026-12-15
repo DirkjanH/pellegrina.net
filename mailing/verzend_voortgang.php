@@ -37,8 +37,10 @@ function mailingVoortgangGegevens(PDO $db, int $mailingId): array
 	$stmt->execute([$mailingId]);
 	$verzonden = (int) $stmt->fetchColumn();
 	$resterend = (int) ($verzendStatus['resterend'] ?? 0);
-	$totaal = $verzonden + $resterend;
-	$percentage = $totaal > 0 ? (int) round(($verzonden / $totaal) * 100) : 100;
+	$ongeldig = (int) ($verzendStatus['ongeldig'] ?? 0);
+	$totaal = $verzonden + $resterend + $ongeldig;
+	$afgehandeld = $verzonden + $ongeldig;
+	$percentage = $totaal > 0 ? (int) round(($afgehandeld / $totaal) * 100) : 100;
 	$retryAfter = 0;
 	if ($taak['status'] === 'wacht') {
 		$volgendeBlok = $db->query('SELECT volgende_blok FROM mailing_verzendklok WHERE id = 1')->fetchColumn();
@@ -50,6 +52,7 @@ function mailingVoortgangGegevens(PDO $db, int $mailingId): array
 		'ok' => true,
 		'status' => $taak['status'],
 		'verzonden' => $verzonden,
+		'ongeldig' => $ongeldig,
 		'totaal' => $totaal,
 		'percentage' => $percentage,
 		'opnieuw_na' => $retryAfter,
@@ -222,7 +225,9 @@ if (($taakStatus = $stmt->fetchColumn()) === false) {
 
 			function toonVoortgang(data, isVerzenden) {
 				progressElement.value = data.percentage;
-				countElement.textContent = data.verzonden + ' van ' + data.totaal + ' mails verzonden (' + data.percentage + '%).';
+				countElement.textContent = (data.verzonden + data.ongeldig) + ' van ' + data.totaal
+					+ ' ontvangers afgehandeld: ' + data.verzonden + ' verzonden, '
+					+ data.ongeldig + ' ongeldig overgeslagen (' + data.percentage + '%).';
 
 				if (cancelButton) cancelButton.hidden = data.status !== 'wacht';
 				if (data.status === 'geannuleerd') {

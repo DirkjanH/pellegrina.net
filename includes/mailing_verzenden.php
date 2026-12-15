@@ -85,6 +85,35 @@ function mailingLosOnzekereVerzendingOp(PDO $db, int $mailingId, bool $alsVerzon
     }
 }
 
+function mailingMeldOngeldigAdres(callable $maakMailer, int $mailingId, array $mailing, array $adres, string $recipient): void
+{
+    $from = filter_var($mailing['From'], FILTER_VALIDATE_EMAIL);
+    if (!$from) {
+        throw new RuntimeException('Ongeldig afzenderadres voor de melding.');
+    }
+
+    $mail = $maakMailer();
+    $mail->Timeout = 20;
+    LPmailingAfzender($mail, $from, stripslashes($mailing['FromName']));
+    if (!$mail->AddAddress($from, stripslashes($mailing['FromName']))) {
+        throw new RuntimeException('Ontvanger kon niet worden ingesteld voor de melding van een ongeldig e-mailadres.');
+    }
+
+    $emailHtml = htmlspecialchars($recipient, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $nameHtml = htmlspecialchars(stripslashes($adres['naam']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $mail->isHTML(true);
+    $mail->Subject = 'Ongeldig e-mailadres overgeslagen in mailing ' . $mailingId;
+    $mail->Body = '<p>Een ongeldig e-mailadres is overgeslagen tijdens mailing ' . $mailingId . '.</p>'
+        . '<p>Adres: <strong>' . $emailHtml . '</strong><br>Naam: ' . $nameHtml . '</p>'
+        . '<p>De mailing wordt met de overige adressen voortgezet.</p>';
+    $mail->AltBody = 'Een ongeldig e-mailadres is overgeslagen tijdens mailing ' . $mailingId . ".\n"
+        . 'Adres: ' . $recipient . "\nNaam: " . stripslashes($adres['naam']) . "\n"
+        . 'De mailing wordt met de overige adressen voortgezet.';
+    if (!$mail->Send()) {
+        throw new RuntimeException('Melding van ongeldig e-mailadres kon niet worden verzonden: ' . $mail->ErrorInfo);
+    }
+}
+
 function mailingVerzendBlok(PDO $db, int $mailingId, callable $maakMailer): void
 {
     $stmt = $db->prepare('SELECT * FROM mailing_opdrachten WHERE mailingId = ?');
@@ -106,11 +135,24 @@ function mailingVerzendBlok(PDO $db, int $mailingId, callable $maakMailer): void
 
     foreach ($adressen as $adres) {
         if ($verzonden >= 40) break;
-        if (!empty($adres['tijd_verzonden'])) continue;
+        if (!empty($adres['tijd_verzonden']) || !empty($adres['verzend_fout'])) continue;
 
-        $recipient = filter_var(trim(stripslashes($adres['email'])), FILTER_VALIDATE_EMAIL);
+        $recipientRaw = trim(stripslashes((string) $adres['email']));
+        $recipient = filter_var($recipientRaw, FILTER_VALIDATE_EMAIL);
         if (!$recipient) {
-            throw new RuntimeException('Ongeldig e-mailadres bij mailadresId ' . (int) $adres['mailadresId'] . '.');
+            $melding = 'Ongeldig e-mailadres bij mailadresId ' . (int) $adres['mailadresId'] . '.';
+            $stmt = $db->prepare('UPDATE mailing_adressen SET verzend_fout = ? WHERE mailadresId = ? AND mailingId_FK = ? AND (tijd_verzonden IS NULL OR tijd_verzonden = \'\') AND verzend_fout IS NULL');
+            $stmt->execute([$melding, (int) $adres['mailadresId'], $mailingId]);
+            if ($stmt->rowCount() !== 1) {
+                throw new RuntimeException('Ongeldig e-mailadres kon niet als overgeslagen worden geregistreerd bij mailadresId ' . (int) $adres['mailadresId'] . '.');
+            }
+            try {
+                mailingMeldOngeldigAdres($maakMailer, $mailingId, $mailing, $adres, $recipientRaw);
+            } catch (Throwable $exception) {
+                error_log('Melding ongeldig e-mailadres mislukt voor mailing ' . $mailingId
+                    . ', mailadresId ' . (int) $adres['mailadresId'] . ': ' . $exception->getMessage());
+            }
+            continue;
         }
         $afmeldStatus = mailingAfmeldStatus($db, $recipient);
         if ($afmeldStatus !== null && $afmeldStatus['afgemeld_op'] !== null) continue;
