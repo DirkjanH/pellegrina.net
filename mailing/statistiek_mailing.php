@@ -20,6 +20,8 @@ if ($mailing_nr !== false && $mailing_nr !== null) $_SESSION['mailing'] = $maili
 else $mailing_nr = 0;
 if (empty($_SESSION['mailing_csrf'])) $_SESSION['mailing_csrf'] = bin2hex(random_bytes(32));
 $actieFout = '';
+$actieSucces = $_SESSION['mailing_actie_succes'] ?? '';
+unset($_SESSION['mailing_actie_succes']);
 
 // stel php in dat deze fouten weergeeft
 //ini_set('display_errors',1);
@@ -37,7 +39,7 @@ if (isset($_POST['actie']) || isset($_POST['delete_mailing'])) {
 
 if (isset($_POST['actie'])) {
 	$actie = $_POST['actie'];
-	if (!$mailing_nr || !is_string($actie) || !in_array($actie, ['starten', 'pauzeren', 'opnieuw', 'registreren'], true)) {
+	if (!$mailing_nr || !is_string($actie) || !in_array($actie, ['starten', 'pauzeren', 'opnieuw', 'registreren', 'corrigeer_adres'], true)) {
 		http_response_code(400);
 		exit('Ongeldige mailing of actie.');
 	}
@@ -58,6 +60,27 @@ if (isset($_POST['actie'])) {
 				if ($stmt->rowCount() !== 1) throw new RuntimeException('Pauzeren is niet mogelijk; controleer de status van de mailing.');
 			} elseif ($actie === 'opnieuw' || $actie === 'registreren') {
 				mailingLosOnzekereVerzendingOp($db, $mailing_nr, $actie === 'registreren');
+			} elseif ($actie === 'corrigeer_adres') {
+				$mailadresId = filter_var($_POST['mailadres_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+				$email = $_POST['email'] ?? null;
+				if ($mailadresId === false || !is_string($email) || !filter_var(trim($email), FILTER_VALIDATE_EMAIL)) {
+					throw new RuntimeException('Vul een geldig e-mailadres in.');
+				}
+
+				$db->beginTransaction();
+				try {
+					$stmt = $db->prepare('UPDATE mailing_adressen SET email = ?, verzend_fout = NULL WHERE mailadresId = ? AND mailingId_FK = ? AND (tijd_verzonden IS NULL OR tijd_verzonden = \'\') AND verzend_fout IS NOT NULL');
+					$stmt->execute([trim($email), $mailadresId, $mailing_nr]);
+					if ($stmt->rowCount() !== 1) {
+						throw new RuntimeException('Dit adres is niet meer beschikbaar om te corrigeren.');
+					}
+					mailingInWachtrij($db, $mailing_nr);
+					$db->commit();
+				} catch (Throwable $exception) {
+					if ($db->inTransaction()) $db->rollBack();
+					throw $exception;
+				}
+				$_SESSION['mailing_actie_succes'] = 'Het adres is gecorrigeerd en de mailing staat weer in de wachtrij.';
 			} else {
 				mailingInWachtrij($db, $mailing_nr);
 			}
@@ -132,11 +155,15 @@ if ($mailing) {
 	$mailing_status = null;
 	$taak = null;
 	$onzekerAdres = null;
+	$ongeldigeAdressen = [];
 	try {
 		$mailing_status = mailingAfmeldVerzendStatus($db, $mailing_nr);
 		$stmt = $db->prepare('SELECT * FROM mailing_verzendtaken WHERE mailing_id = ?');
 		$stmt->execute([$mailing_nr]);
 		$taak = $stmt->fetch(PDO::FETCH_ASSOC);
+		$stmt = $db->prepare('SELECT mailadresId, naam, email, verzend_fout FROM mailing_adressen WHERE mailingId_FK = ? AND (tijd_verzonden IS NULL OR tijd_verzonden = \'\') AND verzend_fout IS NOT NULL ORDER BY mailadresId');
+		$stmt->execute([$mailing_nr]);
+		$ongeldigeAdressen = $stmt->fetchAll(PDO::FETCH_ASSOC);
 		if ($taak && $taak['status'] === 'gestopt' && $taak['bezig_adres'] !== null) {
 			$stmt = $db->prepare('SELECT email FROM mailing_adressen WHERE mailingId_FK = ? AND mailadresId = ?');
 			$stmt->execute([$mailing_nr, $taak['bezig_adres']]);
@@ -317,6 +344,8 @@ if ($mailing) {
 																} ?>
 		</form> <?php if ($actieFout !== ''): ?> <p>
 				<strong><?= h($actieFout) ?></strong>
+			</p> <?php endif; ?> <?php if ($actieSucces !== ''): ?> <p role="status">
+				<strong><?= h($actieSucces) ?></strong>
 			</p> <?php endif; ?> <?php if ($mailing): ?> <h1>
 				<?= h($mailing['subject']) ?></h1>
 			<div class="verzendkop">
@@ -363,7 +392,32 @@ if ($mailing) {
 								<button type="submit" name="actie"
 									value="starten"><?= $taak ? 'Mailing hervatten' : 'Mailing starten' ?></button>
 							</form> <?php endif; ?> <?php endif; ?>
-				</section> <?php endif; ?> <?php
+				</section> <?php endif; ?>
+			<?php if ($ongeldigeAdressen): ?>
+				<section aria-labelledby="ongeldige-adressen-kop">
+					<h2 id="ongeldige-adressen-kop">Niet verzonden adressen corrigeren</h2>
+					<p>Corrigeer een ongeldig e-mailadres om die mail opnieuw in de wachtrij te zetten.</p>
+					<?php foreach ($ongeldigeAdressen as $adres): ?>
+						<div class="w3-panel w3-light-grey">
+							<p><strong><?= h($adres['naam']) ?></strong> — <?= h($adres['verzend_fout']) ?></p>
+							<?php if ($taak && $taak['bezig_adres'] === null): ?>
+								<form method="post" action="?mailing=<?= h($mailing_nr) ?>">
+									<input type="hidden" name="csrf_token" value="<?= h($_SESSION['mailing_csrf']) ?>">
+									<input type="hidden" name="actie" value="corrigeer_adres">
+									<input type="hidden" name="mailadres_id" value="<?= (int) $adres['mailadresId'] ?>">
+									<label for="email-<?= (int) $adres['mailadresId'] ?>">E-mailadres</label>
+									<input id="email-<?= (int) $adres['mailadresId'] ?>" name="email" type="email" required
+										value="<?= h($adres['email']) ?>">
+									<button type="submit">Corrigeren en opnieuw verzenden</button>
+								</form>
+							<?php else: ?>
+								<p>Los eerst de onzekere verzending op voordat je adressen corrigeert.</p>
+							<?php endif; ?>
+						</div>
+					<?php endforeach; ?>
+				</section>
+			<?php endif; ?>
+			<?php
 											echo 'Totaal aantal emails = ' . $aantal . ' | ';
 											if (!$alles && $aantal > 0) echo 'aantal verzonden emails = ' . $aantal_verzonden . ' (' . round(($aantal_verzonden / $aantal) * 100, 1) . ' %) | ';
 											echo 'aantal geopende emails = ' . $aantal_niet_geopend . ' (' . ($aantal > 0 ? round(($aantal_niet_geopend / $aantal) * 100, 1) : 0) . ' %)';

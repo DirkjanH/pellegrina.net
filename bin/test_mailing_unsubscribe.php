@@ -435,7 +435,56 @@ try {
         'after@example.org',
     ] && str_contains($invalidMessages[1]['body'], 'not-an-email'),
         'The sender must be notified of the invalid address while delivery continues afterward.');
-    echo "PASS: unsubscribe, queued mailing, live progress, batching, resumption, invalid addresses and failure handling.\n";
+    $invalidMailadresId = (int) $db->query("SELECT mailadresId FROM mailing_adressen WHERE mailingId_FK = 8 AND email = 'not-an-email'")->fetchColumn();
+    $correctionUrl = 'http://127.0.0.1:' . $port . '/statistiek_mailing.php?mailing=8';
+    $correctionPage = file_get_contents($correctionUrl, false, stream_context_create([
+        'http' => ['header' => "Cookie: {$cookie}\r\n"],
+    ]));
+    checkUnsubscribe(str_contains($correctionPage, 'Niet verzonden adressen corrigeren')
+        && str_contains($correctionPage, 'Corrigeren en opnieuw verzenden'),
+        'Statistics must offer a correction form for invalid, unsent addresses.');
+    $invalidCorrectionContext = stream_context_create(['http' => [
+        'method' => 'POST',
+        'header' => "Content-Type: application/x-www-form-urlencoded\r\nCookie: {$cookie}\r\n",
+        'content' => http_build_query([
+            'csrf_token' => $csrf[1],
+            'actie' => 'corrigeer_adres',
+            'mailadres_id' => $invalidMailadresId,
+            'email' => 'still-not-an-email',
+        ]),
+        'ignore_errors' => true,
+    ]]);
+    file_get_contents($correctionUrl, false, $invalidCorrectionContext);
+    checkUnsubscribe(str_contains($http_response_header[0] ?? '', '409')
+        && $db->query("SELECT email FROM mailing_adressen WHERE mailadresId = {$invalidMailadresId}")->fetchColumn() === 'not-an-email',
+        'An invalid correction must be rejected without changing the address.');
+    $correctionContext = stream_context_create(['http' => [
+        'method' => 'POST',
+        'header' => "Content-Type: application/x-www-form-urlencoded\r\nCookie: {$cookie}\r\n",
+        'content' => http_build_query([
+            'csrf_token' => $csrf[1],
+            'actie' => 'corrigeer_adres',
+            'mailadres_id' => $invalidMailadresId,
+            'email' => 'corrected@example.org',
+        ]),
+        'follow_location' => 0,
+        'ignore_errors' => true,
+    ]]);
+    file_get_contents($correctionUrl, false, $correctionContext);
+    checkUnsubscribe(str_contains($http_response_header[0] ?? '', '303')
+        && $db->query("SELECT email FROM mailing_adressen WHERE mailadresId = {$invalidMailadresId}")->fetchColumn() === 'corrected@example.org'
+        && $db->query("SELECT verzend_fout FROM mailing_adressen WHERE mailadresId = {$invalidMailadresId}")->fetchColumn() === null
+        && $db->query('SELECT status FROM mailing_verzendtaken WHERE mailing_id = 8')->fetchColumn() === 'wacht',
+        'Correcting an invalid address must clear its error and queue it again.');
+    $db->exec("UPDATE mailing_verzendtaken SET volgende_poging = '2000-01-01 00:00:00' WHERE mailing_id = 8");
+    $db->exec("UPDATE mailing_verzendklok SET volgende_blok = '2000-01-01 00:00:00' WHERE id = 1");
+    checkUnsubscribe(mailingVerwerkWachtrij($db, static fn() => new LPmailer()), 'Corrected address was not resent.');
+    $sent = array_map(static fn($line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR), file($root . '/sent', FILE_IGNORE_NEW_LINES));
+    checkUnsubscribe(end($sent)['recipient'] === 'corrected@example.org'
+        && (int) $db->query('SELECT verzonden_mails FROM mailing_opdrachten WHERE mailingId = 8')->fetchColumn() === 3
+        && $db->query('SELECT status FROM mailing_verzendtaken WHERE mailing_id = 8')->fetchColumn() === 'afgerond',
+        'Resuming after correction must send the corrected mail without resending earlier recipients.');
+    echo "PASS: unsubscribe, queued mailing, live progress, batching, resumption, invalid-address correction and failure handling.\n";
 } finally {
     if (is_resource($server)) {
         proc_terminate($server);
