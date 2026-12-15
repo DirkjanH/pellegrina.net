@@ -44,6 +44,23 @@ function mailingInWachtrij(PDO $db, int $mailingId): void
     }
 }
 
+function mailingAnnuleerWachtrij(PDO $db, int $mailingId): void
+{
+    if (!mailingVerzendLock($db)) {
+        throw new RuntimeException('De mailingwerker is bezig. Probeer het over enkele ogenblikken opnieuw.');
+    }
+
+    try {
+        $stmt = $db->prepare("UPDATE mailing_verzendtaken SET status = 'geannuleerd', laatste_fout = NULL WHERE mailing_id = ? AND status = 'wacht' AND bezig_adres IS NULL");
+        $stmt->execute([$mailingId]);
+        if ($stmt->rowCount() !== 1) {
+            throw new RuntimeException('Annuleren is niet mogelijk; de mailing is niet meer in de wachtrij.');
+        }
+    } finally {
+        mailingVerzendUnlock($db);
+    }
+}
+
 function mailingLosOnzekereVerzendingOp(PDO $db, int $mailingId, bool $alsVerzonden): void
 {
     $db->beginTransaction();

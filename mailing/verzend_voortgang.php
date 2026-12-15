@@ -91,7 +91,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	if (!is_string($csrfToken) || !is_string($submittedToken) || !hash_equals($csrfToken, $submittedToken)) {
 		mailingVoortgangJson(403, ['ok' => false, 'error' => 'Ongeldige beveiligingstoken.']);
 	}
-	if (($_POST['actie'] ?? '') !== 'voortgang') {
+	$actie = $_POST['actie'] ?? '';
+	if (!is_string($actie) || !in_array($actie, ['voortgang', 'annuleren'], true)) {
 		mailingVoortgangJson(400, ['ok' => false, 'error' => 'Ongeldige voortgangsaanvraag.']);
 	}
 	session_write_close();
@@ -101,6 +102,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/mailfuncties.inc.php';
 	require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/mailing_afmelden.php';
 	require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/mailing_verzenden.php';
+
+	if ($actie === 'annuleren') {
+		try {
+			mailingAnnuleerWachtrij($db, $mailingId);
+			mailingVoortgangJson(200, mailingVoortgangGegevens($db, $mailingId));
+		} catch (PDOException $exception) {
+			error_log('Mailing annuleren mislukt voor mailing ' . $mailingId . ': ' . $exception->getMessage());
+			mailingVoortgangJson(500, ['ok' => false, 'error' => 'De mailing kon niet worden geannuleerd.']);
+		} catch (RuntimeException $exception) {
+			mailingVoortgangJson(409, ['ok' => false, 'error' => $exception->getMessage()]);
+		} catch (Throwable $exception) {
+			error_log('Mailing annuleren mislukt voor mailing ' . $mailingId . ': ' . $exception->getMessage());
+			mailingVoortgangJson(500, ['ok' => false, 'error' => 'De mailing kon niet worden geannuleerd.']);
+		}
+	}
 
 	try {
 		mailingVerwerkWachtrij($db, static fn() => new LPmailer(), $mailingId);
@@ -143,7 +159,7 @@ if ($subject === false) {
 }
 $stmt = $db->prepare('SELECT status FROM mailing_verzendtaken WHERE mailing_id = ?');
 $stmt->execute([$mailingId]);
-if ($stmt->fetchColumn() === false) {
+if (($taakStatus = $stmt->fetchColumn()) === false) {
 	http_response_code(404);
 	exit('De mailing staat niet in de verzendwachtrij.');
 }
@@ -169,6 +185,11 @@ if ($stmt->fetchColumn() === false) {
 			height: 1.5rem;
 			margin: 1rem 0;
 		}
+
+		.mailing-cancel {
+			margin-bottom: 1rem;
+			color: #a51f1f;
+		}
 	</style>
 </head>
 
@@ -179,6 +200,9 @@ if ($stmt->fetchColumn() === false) {
 		<p id="verzend-status" role="status" aria-live="polite">Verzending wordt gestart…</p>
 		<progress id="verzend-balk" max="100" value="0">0%</progress>
 		<p id="verzend-aantal">Voortgang wordt opgehaald…</p>
+		<?php if ($taakStatus === 'wacht'): ?>
+			<button type="button" id="annuleer-verzending" class="mailing-cancel">Verzending annuleren</button>
+		<?php endif; ?>
 		<p><a href="statistiek_mailing.php?mailing=<?= $mailingId ?>">Naar de openingsstatistieken</a></p>
 	</main>
 	<script>
@@ -188,6 +212,7 @@ if ($stmt->fetchColumn() === false) {
 			const statusElement = document.getElementById('verzend-status');
 			const countElement = document.getElementById('verzend-aantal');
 			const progressElement = document.getElementById('verzend-balk');
+			const cancelButton = document.getElementById('annuleer-verzending');
 			const statisticsUrl = 'statistiek_mailing.php?mailing=' + encodeURIComponent(mailingId);
 			let redirectScheduled = false;
 
@@ -199,6 +224,11 @@ if ($stmt->fetchColumn() === false) {
 				progressElement.value = data.percentage;
 				countElement.textContent = data.verzonden + ' van ' + data.totaal + ' mails verzonden (' + data.percentage + '%).';
 
+				if (cancelButton) cancelButton.hidden = data.status !== 'wacht';
+				if (data.status === 'geannuleerd') {
+					statusElement.textContent = 'De verzending is geannuleerd. Reeds verzonden mails kunnen niet worden teruggehaald.';
+					return;
+				}
 				if (data.status === 'afgerond') {
 					progressElement.value = 100;
 					statusElement.textContent = 'De mailing is verzonden. De openingsgrafiek wordt geopend…';
@@ -218,6 +248,31 @@ if ($stmt->fetchColumn() === false) {
 				} else if (data.opnieuw_na > 0) {
 					const minuten = Math.ceil(data.opnieuw_na / 60);
 					statusElement.textContent = 'Verzending loopt. Het volgende verzendblok start over ongeveer ' + minuten + ' minuten.';
+				}
+			}
+
+			async function annuleerVerzending() {
+				if (!window.confirm('De nog niet verzonden mails annuleren?')) return;
+				cancelButton.disabled = true;
+				statusElement.textContent = 'Annuleren wordt verwerkt…';
+				try {
+					const response = await fetch(window.location.href, {
+						method: 'POST',
+						credentials: 'same-origin',
+						cache: 'no-store',
+						headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+						body: new URLSearchParams({
+							mailing: String(mailingId),
+							csrf_token: csrfToken,
+							actie: 'annuleren'
+						})
+					});
+					const data = await response.json();
+					if (!response.ok) throw new Error(data.error || 'De mailing kon niet worden geannuleerd.');
+					toonVoortgang(data, false);
+				} catch (error) {
+					statusElement.textContent = error.message || 'De mailing kon niet worden geannuleerd.';
+					cancelButton.disabled = false;
 				}
 			}
 
@@ -270,6 +325,7 @@ if ($stmt->fetchColumn() === false) {
 				}
 			}
 
+			if (cancelButton) cancelButton.addEventListener('click', annuleerVerzending);
 			startVerzending();
 		})();
 	</script>

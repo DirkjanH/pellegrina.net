@@ -1115,7 +1115,7 @@ if (empty($_SESSION['mailing_authenticated'])) {
 		// dit tijdsfilter zodat ook oudere concepten op onderwerp terug te vinden zijn.
 
 		$where = 'DATE(datum) > SUBDATE(CURDATE(), INTERVAL 2 YEAR)';
-		if (isset($_POST['zoek_subject']) and $_POST['zoek_subject'] != '') $where = 'subject LIKE ' . GetSQLValueString('%' . $_POST['zoek_subject'] . '%', 'text');
+		if (isset($_POST['zoek_subject']) and is_string($_POST['zoek_subject']) and $_POST['zoek_subject'] != '') $where = 'subject LIKE ' . GetSQLValueString('%' . $_POST['zoek_subject'] . '%', 'text');
 		$berichten_open = isset($_POST['zoek_nieuwsbrieven']);
 
 			?>
@@ -1415,6 +1415,12 @@ if (empty($_SESSION['mailing_authenticated'])) {
 			}
 		}
 
+		function wisNieuwsbriefZoekterm() {
+			var zoekveld = document.getElementById('zoek_subject');
+			zoekveld.value = '';
+			zoekveld.focus();
+		}
+
 		function positioneerBerichten() {
 			var wrapper = document.getElementById('berichten_wrapper');
 			var knop = document.getElementById('berichten_openen');
@@ -1572,6 +1578,13 @@ if (empty($_SESSION['mailing_authenticated'])) {
 
 		table#berichten {
 			width: 100%;
+		}
+
+		.wis-zoekterm {
+			color: #c00;
+			font-size: 1.2em;
+			font-weight: bold;
+			line-height: 1;
 		}
 
 		div#berichten_wrapper {
@@ -2044,16 +2057,18 @@ if (empty($_SESSION['mailing_authenticated'])) {
 					id="berichten">
 					<thead>
 						<tr>
-							<th><label>Subject <span class="nadruk">(kies =
-										Sh-Alt F)</span>: <input type="text"
-										name="zoek_subject" id="zoek_subject"
-										accesskey="F"
-										value="<?php
-												if (isset($_POST['zoek_subject']) and $_POST['zoek_subject'] != '') echo $_POST['zoek_subject'] ?>">
+							<th><label for="zoek_subject">Subject <span class="nadruk">(kies =
+										Sh-Alt F)</span>:</label> <input type="text"
+									name="zoek_subject" id="zoek_subject"
+									accesskey="F"
+									value="<?php
+											if (isset($_POST['zoek_subject']) and is_string($_POST['zoek_subject']) and $_POST['zoek_subject'] != '') echo htmlspecialchars($_POST['zoek_subject'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+								<button type="button" class="wis-zoekterm"
+									aria-label="Zoekterm wissen" title="Zoekterm wissen"
+									onclick="wisNieuwsbriefZoekterm()">&times;</button>
 									<input name="zoek_nieuwsbrieven"
 										type="submit" id="zoek_nieuwsbrieven"
 										value="zoek">
-								</label>
 							</th>
 							<th width="13%">Datum:</th>
 							<th width="22%">Afzender:</th>

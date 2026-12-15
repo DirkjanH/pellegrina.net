@@ -353,7 +353,8 @@ if ($mailing) {
 										verzonden registreren en hervatten</button>
 								</form> <?php else: ?> <p>Los de fout op voordat je de mailing
 									hervat.</p> <?php endif; ?>
-						<?php elseif ($taak && $taak['status'] === 'gepauzeerd'): ?> <p>De
+						<?php elseif ($taak && $taak['status'] === 'geannuleerd'): ?> <p>De
+								mailing is geannuleerd.</p> <?php elseif ($taak && $taak['status'] === 'gepauzeerd'): ?> <p>De
 								mailing is gepauzeerd.</p> <?php endif; ?>
 						<?php if (!$taak || $taak['bezig_adres'] === null): ?> <form
 								method="post" action="?mailing=<?= h($mailing_nr) ?>">
