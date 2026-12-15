@@ -265,9 +265,7 @@ try {
     ]]);
     $resumeResult = file_get_contents('http://127.0.0.1:' . $port . '/statistiek_mailing.php?mailing=3', false, $resumeContext);
     checkUnsubscribe(str_contains($resumeResult, 'staat in de wachtrij'), 'A second mailing must be selectable and queueable from statistics.');
-    checkUnsubscribe(!mailingVerwerkWachtrij($db, static fn() => new LPmailer()), 'The global pause must also apply to another mailing.');
-    $db->exec("UPDATE mailing_verzendklok SET volgende_blok = '2000-01-01 00:00:00' WHERE id = 1");
-    checkUnsubscribe(mailingVerwerkWachtrij($db, static fn() => new LPmailer()), 'First block was not processed.');
+    checkUnsubscribe(mailingVerwerkWachtrij($db, static fn() => new LPmailer()), 'A queued mailing must use capacity left by the previous short mailing.');
     checkUnsubscribe((int) mailingAfmeldVerzendStatus($db, 3)['resterend'] === 1, 'First block must send exactly 40 recipients.');
     checkUnsubscribe(!mailingVerwerkWachtrij($db, static fn() => new LPmailer()), 'The next block must wait 15 minutes.');
     $pauseContext = stream_context_create(['http' => [
@@ -501,7 +499,47 @@ try {
     checkUnsubscribe(array_column(array_slice($sent, -2), 'recipient') === ['first@gmail.com', 'last@gmail.com']
         && (int) $db->query('SELECT verzonden_mails FROM mailing_opdrachten WHERE mailingId = 9')->fetchColumn() === 2,
         'The final Gmail address must be sent without its stray closing bracket.');
-    echo "PASS: unsubscribe, queued mailing, live progress, batching, resumption, invalid-address correction, Gmail normalization and failure handling.\n";
+
+    $stmt->execute([10, $html, 'Short mailing', 'info@pellegrina.net', 'La Pellegrina', '', 0, '2026-01-01', '']);
+    $stmt->execute([11, $html, 'Long mailing', 'info@pellegrina.net', 'La Pellegrina', '', 0, '2026-01-01', '']);
+    $insertBatch = $db->prepare('INSERT INTO mailing_adressen (mailingId_FK, naam, voornaam, email, cursus, password, DlnmrId, kenmerk) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+    for ($i = 0; $i < 3; $i++) {
+        $insertBatch->execute([10, 'Short ' . $i, 'Short', 'short' . $i . '@example.org', '', '', '', 'short' . $i]);
+    }
+    for ($i = 0; $i < 45; $i++) {
+        $insertBatch->execute([11, 'Long ' . $i, 'Long', 'long' . $i . '@example.org', '', '', '', 'long' . $i]);
+    }
+    mailingInWachtrij($db, 10);
+    mailingInWachtrij($db, 11);
+    $db->exec("UPDATE mailing_verzendklok SET volgende_blok = '2000-01-01 00:00:00' WHERE id = 1");
+    $sentBeforeBatch = count(file($root . '/sent', FILE_IGNORE_NEW_LINES));
+    checkUnsubscribe(mailingVerwerkWachtrij($db, static fn() => new LPmailer()), 'Worker did not fill a block across mailings.');
+    checkUnsubscribe(count(file($root . '/sent', FILE_IGNORE_NEW_LINES)) - $sentBeforeBatch === 40
+        && (int) $db->query('SELECT verzonden_mails FROM mailing_opdrachten WHERE mailingId = 10')->fetchColumn() === 3
+        && (int) $db->query('SELECT verzonden_mails FROM mailing_opdrachten WHERE mailingId = 11')->fetchColumn() === 37
+        && (int) mailingAfmeldVerzendStatus($db, 11)['resterend'] === 8
+        && $db->query('SELECT status FROM mailing_verzendtaken WHERE mailing_id = 11')->fetchColumn() === 'wacht',
+        'The next mailing must use the previous mailing’s unused capacity without exceeding 40 sends.');
+    checkUnsubscribe(strtotime($db->query('SELECT volgende_blok FROM mailing_verzendklok WHERE id = 1')->fetchColumn()) > time(),
+        'A full block must retain the 15-minute pause.');
+
+    $stmt->execute([12, $html, 'Final short mailing', 'info@pellegrina.net', 'La Pellegrina', '', 0, '2026-01-01', '']);
+    for ($i = 0; $i < 4; $i++) {
+        $insertBatch->execute([12, 'Final ' . $i, 'Final', 'final' . $i . '@example.org', '', '', '', 'final' . $i]);
+    }
+    mailingInWachtrij($db, 12);
+    $db->exec("UPDATE mailing_verzendtaken SET volgende_poging = '2000-01-01 00:00:00' WHERE mailing_id IN (11, 12)");
+    $db->exec("UPDATE mailing_verzendklok SET volgende_blok = '2000-01-01 00:00:00' WHERE id = 1");
+    $sentBeforeShortBatch = count(file($root . '/sent', FILE_IGNORE_NEW_LINES));
+    checkUnsubscribe(mailingVerwerkWachtrij($db, static fn() => new LPmailer()), 'Worker did not continue after a short final batch.');
+    checkUnsubscribe(count(file($root . '/sent', FILE_IGNORE_NEW_LINES)) - $sentBeforeShortBatch === 12
+        && (int) $db->query('SELECT verzonden_mails FROM mailing_opdrachten WHERE mailingId = 11')->fetchColumn() === 45
+        && $db->query('SELECT status FROM mailing_verzendtaken WHERE mailing_id = 11')->fetchColumn() === 'afgerond'
+        && (int) $db->query('SELECT verzonden_mails FROM mailing_opdrachten WHERE mailingId = 12')->fetchColumn() === 4
+        && $db->query('SELECT status FROM mailing_verzendtaken WHERE mailing_id = 12')->fetchColumn() === 'afgerond'
+        && strtotime($db->query('SELECT volgende_blok FROM mailing_verzendklok WHERE id = 1')->fetchColumn()) <= time(),
+        'A short block must immediately process the next mailing and release the global pause.');
+    echo "PASS: unsubscribe, queued mailings, live progress, shared batching, resumption, invalid-address correction, Gmail normalization and failure handling.\n";
 } finally {
     if (is_resource($server)) {
         proc_terminate($server);

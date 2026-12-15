@@ -119,7 +119,7 @@ function mailingMeldOngeldigAdres(callable $maakMailer, int $mailingId, array $m
     }
 }
 
-function mailingVerzendBlok(PDO $db, int $mailingId, callable $maakMailer): void
+function mailingVerzendBlok(PDO $db, int $mailingId, callable $maakMailer, int $maximaalVerzenden = 40): int
 {
     $stmt = $db->prepare('SELECT * FROM mailing_opdrachten WHERE mailingId = ?');
     $stmt->execute([$mailingId]);
@@ -139,7 +139,7 @@ function mailingVerzendBlok(PDO $db, int $mailingId, callable $maakMailer): void
     }
 
     foreach ($adressen as $adres) {
-        if ($verzonden >= 40) break;
+        if ($verzonden >= $maximaalVerzenden) break;
         if (!empty($adres['tijd_verzonden']) || !empty($adres['verzend_fout'])) continue;
 
         $recipientRaw = mailingNormaliseerEmail(stripslashes((string) $adres['email']));
@@ -225,6 +225,8 @@ function mailingVerzendBlok(PDO $db, int $mailingId, callable $maakMailer): void
         $stmt = $db->prepare('UPDATE mailing_verzendtaken SET status = ?, laatste_fout = NULL WHERE mailing_id = ?');
         $stmt->execute(['afgerond', $mailingId]);
     }
+
+    return $verzonden;
 }
 
 function mailingVerwerkWachtrij(PDO $db, callable $maakMailer, ?int $mailingIdFilter = null): bool
@@ -246,35 +248,60 @@ function mailingVerwerkWachtrij(PDO $db, callable $maakMailer, ?int $mailingIdFi
         $stmt->execute($parameters);
         $mailingId = $stmt->fetchColumn();
         if ($mailingId === false) return false;
-        $mailingId = (int) $mailingId;
 
-        // Reserveer de volgende poging vooraf, ook wanneer het proces onverwacht stopt.
-        $stmt = $db->prepare('UPDATE mailing_verzendtaken SET volgende_poging = ? WHERE mailing_id = ?');
-        $stmt->execute([date('Y-m-d H:i:s', time() + 15 * 60), $mailingId]);
+        $maximumPerBlok = 40;
+        $verzondenInBlok = 0;
+        $blokNormaalAfgerond = false;
         $stmt = $db->prepare('UPDATE mailing_verzendklok SET volgende_blok = ? WHERE id = 1');
         $stmt->execute([date('Y-m-d H:i:s', time() + 15 * 60)]);
         try {
-            mailingControleerOpslag($db);
-            $stmt = $db->prepare('SELECT bezig_adres FROM mailing_verzendtaken WHERE mailing_id = ?');
-            $stmt->execute([$mailingId]);
-            if ($stmt->fetchColumn() !== null) {
-                throw new RuntimeException('De vorige verzending is onzeker. Controleer de ontvanger voordat je hervat.');
+            while ($mailingId !== false && $verzondenInBlok < $maximumPerBlok) {
+                $mailingId = (int) $mailingId;
+
+                // Reserveer de volgende poging vooraf, ook wanneer het proces onverwacht stopt.
+                $stmt = $db->prepare('UPDATE mailing_verzendtaken SET volgende_poging = ? WHERE mailing_id = ?');
+                $stmt->execute([date('Y-m-d H:i:s', time() + 15 * 60), $mailingId]);
+                try {
+                    mailingControleerOpslag($db);
+                    $stmt = $db->prepare('SELECT bezig_adres FROM mailing_verzendtaken WHERE mailing_id = ?');
+                    $stmt->execute([$mailingId]);
+                    if ($stmt->fetchColumn() !== null) {
+                        throw new RuntimeException('De vorige verzending is onzeker. Controleer de ontvanger voordat je hervat.');
+                    }
+                    $verzondenInBlok += mailingVerzendBlok(
+                        $db,
+                        $mailingId,
+                        $maakMailer,
+                        $maximumPerBlok - $verzondenInBlok
+                    );
+                } catch (Throwable $exception) {
+                    $melding = 'Mailing ' . $mailingId . ' gestopt: ' . $exception->getMessage();
+                    error_log($melding);
+                    $stmt = $db->prepare('UPDATE mailing_verzendtaken SET status = ?, laatste_fout = ?, volgende_poging = ? WHERE mailing_id = ?');
+                    $stmt->execute(['gestopt', $melding, date('Y-m-d H:i:s', time() + 15 * 60), $mailingId]);
+                    throw $exception;
+                } finally {
+                    $volgende = date('Y-m-d H:i:s', time() + 15 * 60);
+                    $stmt = $db->prepare('UPDATE mailing_verzendtaken SET volgende_poging = ? WHERE mailing_id = ?');
+                    $stmt->execute([$volgende, $mailingId]);
+                }
+
+                if ($verzondenInBlok >= $maximumPerBlok) break;
+                $parameters[1] = date('Y-m-d H:i:s');
+                $stmt = $db->prepare($sql);
+                $stmt->execute($parameters);
+                $mailingId = $stmt->fetchColumn();
             }
-            mailingVerzendBlok($db, $mailingId, $maakMailer);
-        } catch (Throwable $exception) {
-            $melding = 'Mailing ' . $mailingId . ' gestopt: ' . $exception->getMessage();
-            error_log($melding);
-            $stmt = $db->prepare('UPDATE mailing_verzendtaken SET status = ?, laatste_fout = ?, volgende_poging = ? WHERE mailing_id = ?');
-            $stmt->execute(['gestopt', $melding, date('Y-m-d H:i:s', time() + 15 * 60), $mailingId]);
-            throw $exception;
+
+            $blokNormaalAfgerond = true;
+            return true;
         } finally {
-            $volgende = date('Y-m-d H:i:s', time() + 15 * 60);
-            $stmt = $db->prepare('UPDATE mailing_verzendtaken SET volgende_poging = ? WHERE mailing_id = ?');
-            $stmt->execute([$volgende, $mailingId]);
+            $volgende = $blokNormaalAfgerond && $verzondenInBlok < $maximumPerBlok
+                ? date('Y-m-d H:i:s')
+                : date('Y-m-d H:i:s', time() + 15 * 60);
             $stmt = $db->prepare('UPDATE mailing_verzendklok SET volgende_blok = ? WHERE id = 1');
             $stmt->execute([$volgende]);
         }
-        return true;
     } finally {
         mailingVerzendUnlock($db);
     }
