@@ -46,6 +46,7 @@ if (isset($wanbetalers) and is_array($wanbetalers)) $totalRows_wanbetalers = cou
 else $totalRows_wanbetalers = 0;
 // end Recordset
 
+$aantal_verzonden = 0;
 if ((isset($_POST["aanmanen"])) && ($_POST["aanmanen"] == "aanmanen")) {
 
 	foreach ($wanbetalers as $i => $wanbetaler) {
@@ -91,13 +92,20 @@ if ((isset($_POST["aanmanen"])) && ($_POST["aanmanen"] == "aanmanen")) {
 				exit;
 			}
 
-			echo "Bericht verzonden.<br>";
-			$dln = $_POST["C{$i}"];
-			exec_query(sprintf("UPDATE inschrijving SET aanmaning_inschr=CURDATE() WHERE DlnmrId_FK=$dln"));
+			$dln = quote($_POST["C{$i}"]);
+			if (!exec_query("UPDATE inschrijving SET aanmaning_inschr=CURDATE() WHERE DlnmrId_FK=$dln")) {
+				exit("Bericht verzonden, maar de verzenddatum kon niet worden opgeslagen.");
+			}
+			$aantal_verzonden++;
 		} //	if (isset($_POST["C{$i}"])
 
 
 	} // foreach
+
+	if ($aantal_verzonden > 0) {
+		$wanbetalers = select_query($query_wanbetalers);
+		$totalRows_wanbetalers = is_array($wanbetalers) ? count($wanbetalers) : 0;
+	}
 
 } // if ((isset($_POST["aanmanen"]))
 
@@ -145,6 +153,9 @@ if ((isset($_POST["aanmanen"])) && ($_POST["aanmanen"] == "aanmanen")) {
 		<header id="navigatiebalk"> <?php require_once('LP_navigatie.php'); ?>
 		</header>
 		<div id="mainpage">
+			<?php if ($aantal_verzonden > 0) { ?>
+				<p class="w3-red w3-padding" role="status"><?php echo $aantal_verzonden; ?> bericht(en) verzonden.</p>
+			<?php } ?>
 			<h3>Verzend reminder aan deelnemers die nog niet hun inschrijfgeld
 				hebben overgemaakt</h3>
 			<p>In totaal <?php echo $totalRows_wanbetalers; ?> deelnemers hebben
